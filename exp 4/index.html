@@ -1,0 +1,3219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management - Interactive 3D Configurator</title>
+  <meta name="description" content="Interactive 3D Library Cupboard & Storage Visualizer with unlimited units, shelf tiers, and collision-safe interactive sliding and hinged doors.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/phoneValidation.js"></script>
+  <style>
+    /* ── Searchable Country Dropdown ── */
+    .country-search-wrap { position: relative; flex: 0 0 52%; }
+    .country-search-trigger {
+      display: flex; align-items: center; gap: 6px;
+      width: 100%; padding: 10px 10px; border-radius: var(--radius-md);
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(10,14,25,0.85);
+      color: #e2e8f0; font-size: 0.78rem; font-family: inherit;
+      cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .country-search-trigger:focus, .country-search-trigger.open {
+      border-color: rgba(234,179,8,0.55); outline: none;
+    }
+    .country-search-trigger.input-error { border-color: rgba(239,68,68,0.7) !important; }
+    .country-search-trigger .trigger-text { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+    .country-search-trigger .trigger-arrow { font-size: 0.6rem; opacity: 0.6; flex-shrink: 0; }
+    .country-dropdown-panel {
+      display: none; position: absolute; top: calc(100% + 4px); left: 0; z-index: 9999;
+      width: 280px; background: #0f172a; border: 1px solid rgba(255,255,255,0.15);
+      border-radius: var(--radius-md); box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+    .country-dropdown-panel.open { display: flex; flex-direction: column; }
+    .country-search-input {
+      width: 100%; padding: 10px 12px; border: none; border-bottom: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05); color: #e2e8f0; font-size: 0.8rem;
+      font-family: inherit; outline: none; box-sizing: border-box;
+    }
+    .country-options-list {
+      max-height: 220px; overflow-y: auto; list-style: none; margin: 0; padding: 4px 0;
+    }
+    .country-options-list li {
+      padding: 7px 12px; cursor: pointer; font-size: 0.8rem; color: #cbd5e1;
+      transition: background 0.15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .country-options-list li:hover, .country-options-list li.highlighted { background: rgba(234,179,8,0.15); color: #fff; }
+    .country-options-list li.selected { color: var(--gold-400); font-weight: 700; }
+    .country-no-results { padding: 10px 12px; font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+
+    /* ── Customer Activity Fixed-Height Scrollable Panel ── */
+    .customer-activity {
+      display: flex;
+      flex-direction: column;
+      height: 540px;
+      max-height: 600px;
+      min-height: 420px;
+      overflow: hidden;
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md, 8px);
+      background: rgba(10, 14, 25, 0.65);
+      box-sizing: border-box;
+    }
+    .customer-activity-header {
+      flex-shrink: 0;
+      margin-bottom: 8px;
+    }
+    #customer-activity-status {
+      font-size: 0.72rem;
+      color: var(--text-sub, #94a3b8);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+    .customer-activity-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 6px;
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overscroll-behavior: contain;
+    }
+    .customer-activity-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .customer-activity-list::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 4px;
+    }
+    .customer-activity-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+    .customer-activity-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .activity-card {
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      box-sizing: border-box;
+    }
+    .activity-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .activity-card-title {
+      display: block;
+      font-weight: 700;
+      font-size: 0.76rem;
+      color: #fde68a;
+      overflow-wrap: anywhere;
+      letter-spacing: 0.02em;
+    }
+    .activity-card-time {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.68rem;
+      color: #94a3b8;
+      font-family: monospace;
+    }
+    .activity-card-details {
+      margin-top: 5px;
+      color: #e2e8f0;
+      overflow-wrap: anywhere;
+      line-height: 1.4;
+    }
+    .activity-card pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      margin: 6px 0 0;
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 5px;
+      color: #a7f3d0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.68rem;
+      line-height: 1.45;
+    }
+    @media (max-width: 600px) {
+      .customer-activity {
+        height: 420px;
+        max-height: 460px;
+      }
+    }
+
+    /* ── Customer Activity Dashboard & Table ── */
+    .cad-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin: 8px 0 10px;
+    }
+    @media (max-width: 900px) {
+      .cad-stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .cad-stat-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 6px 4px;
+      text-align: center;
+      transition: background 0.15s ease;
+    }
+    .cad-stat-card:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .cad-stat-val {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #facc15;
+      line-height: 1.1;
+      font-family: monospace;
+    }
+    .cad-stat-lbl {
+      font-size: 0.60rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+    .cad-controls-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .cad-select {
+      flex: 1;
+      min-width: 110px;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      border-radius: 6px;
+      padding: 5px 6px;
+      outline: none;
+      cursor: pointer;
+    }
+    .cad-select:focus {
+      border-color: #facc15;
+    }
+    .cad-table-wrap {
+      flex: 1;
+      min-height: 160px;
+      max-height: 280px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.28);
+    }
+    .cad-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.70rem;
+      table-layout: auto;
+    }
+    .cad-table th {
+      background: rgba(15, 23, 42, 0.96);
+      color: #94a3b8;
+      text-align: left;
+      padding: 6px 8px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-weight: 700;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      white-space: nowrap;
+    }
+    .cad-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .cad-table tr:hover td {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .cad-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .cad-badge-create  { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .cad-badge-update  { background: rgba(234, 179, 8, 0.18);  color: #fde047; border: 1px solid rgba(234, 179, 8, 0.35); }
+    .cad-badge-alter   { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
+    .cad-badge-delete  { background: rgba(239, 68, 68, 0.18);  color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .cad-badge-session { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .cad-badge-open    { background: rgba(14, 165, 233, 0.18); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.35); }
+    .cad-badge-other   { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+    .cad-empty-msg {
+      padding: 24px 12px;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.74rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Admin Edit Mode Banner ──────────────────────────────────────────── -->
+  <div id="admin-edit-banner" style="
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 99999;
+    background: linear-gradient(90deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+    border-bottom: 2px solid rgba(167,139,250,0.6);
+    padding: 0 24px;
+    height: 52px;
+    align-items: center;
+    gap: 14px;
+    font-family: inherit;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  ">
+    <span style="font-size: 1.1rem;">🛡️</span>
+    <div style="flex: 1; display: flex; align-items: center; gap: 10px;">
+      <span style="
+        background: rgba(167,139,250,0.25); border: 1px solid rgba(167,139,250,0.45);
+        color: #c4b5fd; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em;
+        padding: 2px 8px; border-radius: 4px;
+      ">ADMIN EDIT MODE</span>
+      <span id="admin-banner-label" style="color: #e2e8f0; font-size: 0.88rem; font-weight: 600;">Editing customer design</span>
+      <span id="admin-banner-customer" style="color: #a78bfa; font-size: 0.82rem; font-weight: 700; font-family: monospace;"></span>
+    </div>
+    <button id="admin-banner-save" type="button" style="
+      padding: 7px 18px; border-radius: 8px;
+      background: linear-gradient(135deg, #7c3aed, #6d28d9); border: 1px solid rgba(167,139,250,0.4);
+      color: #fff; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s; white-space: nowrap; flex-shrink: 0;
+    " onmouseover="this.style.background='linear-gradient(135deg,#8b5cf6,#7c3aed)'" onmouseout="this.style.background='linear-gradient(135deg,#7c3aed,#6d28d9)'">
+      💾 Save &amp; Return to Dashboard
+    </button>
+    <button id="admin-banner-quick-save" type="button" style="
+      padding: 7px 14px; border-radius: 8px;
+      background: rgba(124,58,237,0.22); border: 1px solid rgba(167,139,250,0.35);
+      color: #ddd6fe; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      transition: all 0.2s; white-space: nowrap; flex-shrink: 0;
+    " onmouseover="this.style.background='rgba(124,58,237,0.4)'" onmouseout="this.style.background='rgba(124,58,237,0.22)'">
+      💾 Save Design
+    </button>
+    <button id="admin-banner-discard" type="button" style="
+      padding: 7px 14px; border-radius: 8px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+      color: #94a3b8; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      transition: all 0.2s; white-space: nowrap; flex-shrink: 0;
+    " onmouseover="this.style.color='#e2e8f0'" onmouseout="this.style.color='#94a3b8'">
+      ✕ Back to Dashboard
+    </button>
+  </div>
+
+  <div class="app" id="main-app">
+    <header class="header">
+      <div class="header-brand">
+        <div class="brand-icon">📚</div>
+        <div class="brand-info">
+          <h1>Library Management</h1>
+          <p>Interactive Library Cupboard &amp; Storage Visualizer</p>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <a href="/admin/dashboard" class="admin-portal-toggle" id="btn-admin-portal" title="Open LIBRIX Admin Control">
+          <span>🛡️</span> Admin Portal
+        </a>
+        <button type="button" class="cad-nav-toggle" id="btn-open-cad" title="View Customer Activity Dashboard">📋 Customer Activity</button>
+        <button type="button" class="customer-mgmt-toggle" id="btn-open-cm">👥 Customer Manager <span class="count-badge" id="cm-count-badge">0</span></button>
+        <div class="status-badge"><span class="status-dot"></span>System Active</div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Control Sidebar -->
+      <aside class="panel">
+        <div class="group">
+          <div class="group-header">
+            <label class="label"><span class="step-chip">00</span>Project Info</label>
+            <span class="range-hint">Details & Size</span>
+          </div>
+          <div class="stepper-wrap" style="display: flex; gap: 8px;">
+             <input type="text" id="customer-id" class="custom-num-input" placeholder="Customer ID (Unique)" style="font-size: 0.95rem; width: 100%; border: 1px solid rgba(255,255,255,0.12); background: rgba(10,14,25,0.85); padding: 12px 14px; border-radius: var(--radius-md);">
+             <button type="button" id="btn-gen-cust-id" title="Generate Different Customer ID" class="step-btn" style="width: auto; padding: 0 12px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; border-radius: var(--radius-md); background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.35); color: var(--gold-400); cursor: pointer;">✨ New ID</button>
+          </div>
+          <div class="field-error" id="customer-id-error"></div>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+            <div>
+              <input type="text" id="customer-name" class="custom-num-input" placeholder="Customer Name (e.g. Alexander Wright)" style="font-size: 0.88rem; width: 100%; border: 1px solid rgba(255,255,255,0.12); background: rgba(10,14,25,0.85); padding: 10px 14px; border-radius: var(--radius-md);">
+              <div class="field-error" id="customer-name-error"></div>
+            </div>
+            <div>
+              <div style="display: flex; gap: 8px;">
+                <!-- Searchable Country Selector -->
+                <div class="country-search-wrap" id="country-search-wrap">
+                  <button type="button" id="country-search-trigger" class="country-search-trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="trigger-text" id="country-trigger-text">Select country</span>
+                    <span class="trigger-arrow">▼</span>
+                  </button>
+                  <div class="country-dropdown-panel" id="country-dropdown-panel" role="listbox">
+                    <input type="text" class="country-search-input" id="country-search-input" placeholder="Search country or +code..." autocomplete="off">
+                    <ul class="country-options-list" id="country-options-list"></ul>
+                  </div>
+                </div>
+                <!-- Hidden inputs to store selected country data -->
+                <input type="hidden" id="customer-country-iso" value="">
+                <input type="hidden" id="customer-country-code" value="">
+                <input type="tel" id="customer-phone" class="custom-num-input" inputmode="numeric" required placeholder="Phone Number" style="font-size: 0.88rem; width: 100%; min-width: 0; border: 1px solid rgba(255,255,255,0.12); background: rgba(10,14,25,0.85); padding: 10px 14px; border-radius: var(--radius-md);">
+              </div>
+              <div class="field-error" id="customer-phone-error"></div>
+            </div>
+            <div>
+              <input type="email" id="customer-email" class="custom-num-input" placeholder="Email Address (e.g. fgdfs@gmail.com)" style="font-size: 0.88rem; width: 100%; border: 1px solid rgba(255,255,255,0.12); background: rgba(10,14,25,0.85); padding: 10px 14px; border-radius: var(--radius-md);">
+              <div class="field-error" id="customer-email-error"></div>
+            </div>
+          </div>
+          <div id="customer-id-status" style="font-size: 0.72rem; color: var(--text-sub); margin-top: 4px; padding-left: 2px;"></div>
+          <!-- Customer Activity shortcut -->
+          <div style="margin-top: 8px;">
+            <button type="button" id="btn-cad-shortcut" onclick="window._cadCurrentCustId && window.openCaDashboard ? window.openCaDashboard(window._cadCurrentCustId) : document.getElementById('btn-open-cad').click()" style="width:100%; display:flex; align-items:center; justify-content:center; gap:7px; padding:9px 10px; background:rgba(20,184,166,0.1); border:1px solid rgba(20,184,166,0.3); border-radius:var(--radius-md); color:#5eead4; font-size:0.76rem; font-weight:700; cursor:pointer; transition:all 0.2s;">
+              📋 Open Customer Activity Dashboard
+            </button>
+          </div>
+          <!-- Quick Customer Actions: Import & Export directly in Customer Panel -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+            <button type="button" id="btn-import-customer-sidebar" class="action-btn" title="Import customer JSON data directly into configurator" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 8px; background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(59, 130, 246, 0.4); color: #93c5fd; border-radius: var(--radius-md); font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease;">
+              <span>📤 Import Data</span>
+            </button>
+            <button type="button" id="btn-export-current-customer" class="action-btn" title="Export this customer configuration as JSON" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 8px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; border-radius: var(--radius-md); font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease;">
+              <span>📥 Export This</span>
+            </button>
+          </div>
+          <input type="file" id="sidebar-import-file" accept=".json" style="display: none;">
+          <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px;">
+            <!-- Width -->
+            <div class="dim-field-wrap">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <label for="input-room-width" style="font-size: 0.72rem; font-weight: 700; color: var(--text-sub); min-width: 78px; flex-shrink: 0;">Width (mm)</label>
+                <div class="stepper-wrap" style="flex: 1; gap: 6px;" id="width-stepper">
+                  <button class="step-btn" id="width-dec" type="button" aria-label="Decrease width">−</button>
+                  <div class="number-input-wrap" id="width-input-wrap">
+                    <input type="number" id="input-room-width" class="custom-num-input" min="900" step="100" value="900">
+                  </div>
+                  <button class="step-btn" id="width-inc" type="button" aria-label="Increase width">+</button>
+                </div>
+              </div>
+              <div class="dim-error" id="width-error"></div>
+            </div>
+            <!-- Height -->
+            <div class="dim-field-wrap">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <label for="input-room-height" style="font-size: 0.72rem; font-weight: 700; color: var(--text-sub); min-width: 78px; flex-shrink: 0;">Height (mm)</label>
+                <div class="stepper-wrap" style="flex: 1; gap: 6px;" id="height-stepper">
+                  <button class="step-btn" id="height-dec" type="button" aria-label="Decrease height">−</button>
+                  <div class="number-input-wrap" id="height-input-wrap">
+                    <input type="number" id="input-room-height" class="custom-num-input" min="350" max="3000" step="100" value="350">
+                  </div>
+                  <button class="step-btn" id="height-inc" type="button" aria-label="Increase height">+</button>
+                </div>
+              </div>
+              <div class="dim-error" id="height-error"></div>
+            </div>
+            <!-- Depth -->
+            <div class="dim-field-wrap">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <label for="input-room-depth" style="font-size: 0.72rem; font-weight: 700; color: var(--text-sub); min-width: 78px; flex-shrink: 0;">Depth (mm)</label>
+                <div class="stepper-wrap" style="flex: 1; gap: 6px;" id="depth-stepper">
+                  <button class="step-btn" id="depth-dec" type="button" aria-label="Decrease depth">−</button>
+                  <div class="number-input-wrap" id="depth-input-wrap">
+                    <input type="number" id="input-room-depth" class="custom-num-input" min="200" max="1000" step="50" value="200">
+                  </div>
+                  <button class="step-btn" id="depth-inc" type="button" aria-label="Increase depth">+</button>
+                </div>
+              </div>
+              <div class="dim-error" id="depth-error"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-header">
+            <label class="label" for="input-cupboards"><span class="step-chip">01</span>Cupboard Units</label>
+            <span class="range-hint">Based on Room Width</span>
+          </div>
+          <div class="stepper-wrap">
+            <button class="step-btn" id="cupboards-dec" type="button" aria-label="Decrease cupboards">−</button>
+            <div class="number-input-wrap" id="cupboards-input-wrap">
+              <input type="number" id="input-cupboards" class="custom-num-input" min="1" value="1">
+              <span class="input-unit-badge">Units</span>
+            </div>
+            <button class="step-btn" id="cupboards-inc" type="button" aria-label="Increase cupboards">+</button>
+          </div>
+          <div class="field-error" id="cupboards-error"></div>
+          <div id="cupboard-auto-hint" style="font-size: 0.71rem; color: var(--text-sub); margin-top: 5px; padding-left: 2px;">💡 Auto-calculated: 1 unit @ 900mm each fits in 900mm room</div>
+        </div>
+
+        <div class="group">
+          <div class="group-header">
+            <label class="label" for="input-shelves"><span class="step-chip">02</span>Shelves / Unit</label>
+            <span class="range-hint">Based on Room Height</span>
+          </div>
+          <div class="stepper-wrap">
+            <button class="step-btn" id="shelves-dec" type="button" aria-label="Decrease shelves">−</button>
+            <div class="number-input-wrap" id="shelves-input-wrap">
+              <input type="number" id="input-shelves" class="custom-num-input" min="1" max="10" value="1">
+              <span class="input-unit-badge">Tiers</span>
+            </div>
+            <button class="step-btn" id="shelves-inc" type="button" aria-label="Increase shelves">+</button>
+          </div>
+          <div class="field-error" id="shelves-error"></div>
+          <div id="shelf-auto-hint" style="font-size: 0.71rem; color: var(--text-sub); margin-top: 5px; padding-left: 2px;">💡 Auto-calculated: max 1 tier @ 350mm each fits in 350mm room</div>
+        </div>
+
+        <div class="group">
+          <div class="group-header">
+            <label class="label"><span class="step-chip">03</span>Door Style</label>
+            <span class="range-hint">Mechanism</span>
+          </div>
+          <div class="grid-2">
+            <button type="button" class="btn btn-door-style" data-style="open"><span class="btn-icon">📖</span><span class="btn-name">Open</span><span class="btn-sub">Open Display</span></button>
+            <button type="button" class="btn btn-door-style active" data-style="solid"><span class="btn-icon">🚪</span><span class="btn-name">Closed</span><span class="btn-sub">Solid Walnut</span></button>
+            <button type="button" class="btn btn-door-style" data-style="sliding"><span class="btn-icon">🪟</span><span class="btn-name">Sliding</span><span class="btn-sub">Tempered Glass</span></button>
+            <button type="button" class="btn btn-door-style" data-style="toplift"><span class="btn-icon">⬆️</span><span class="btn-name">Top Lift</span><span class="btn-sub">Hinged Panel</span></button>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-header">
+            <label class="label"><span class="step-chip">04</span>Door Actions</label>
+            <span class="range-hint">Batch Controls</span>
+          </div>
+          <div class="door-action-buttons">
+            <button type="button" class="action-btn" id="btn-open-all">🔓 Open All</button>
+            <button type="button" class="action-btn" id="btn-close-all">🔒 Close All</button>
+            <button type="button" class="action-btn" id="btn-open-left">◧ Open Left</button>
+            <button type="button" class="action-btn" id="btn-close-left">◧ Close Left</button>
+            <button type="button" class="action-btn" id="btn-open-right">◨ Open Right</button>
+            <button type="button" class="action-btn" id="btn-close-right">◨ Close Right</button>
+          </div>
+          <p class="door-click-tip">💡 <strong>Interactive Doors:</strong> Click any door panel to swing or slide it open/closed. Use batch buttons to toggle all, left, or right doors.</p>
+        </div>
+
+        <div class="group">
+          <div class="group-header">
+            <label class="label"><span class="step-chip">05</span>Generate</label>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button type="button" id="btn-generate" class="btn" style="background: #4b5563; color: white; border: none; font-weight: 600;">Generate Design</button>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <button type="button" id="btn-accept" class="btn" style="background: #10b981; color: white; border: none; font-weight: 600;">Accept</button>
+              <button type="button" id="btn-redesign" class="btn" style="background: #b45309; color: white; border: none; font-weight: 600;">Redesign</button>
+            </div>
+            <button type="button" id="btn-reconfigure" class="btn" style="background: #1e3a8a; color: white; border: none; font-weight: 600;">Start New / Reconfigure</button>
+          </div>
+          <div id="generate-alert" style="display: none; margin-top: 12px; padding: 10px; background: rgba(16, 185, 129, 0.15); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; text-align: center;">
+            Design accepted - saved to library design json.
+          </div>
+        </div>
+
+        <div class="group">
+          <button type="button" id="btn-save" class="btn" style="background: var(--gold-500); color: #000; font-weight: 800; font-size: 1rem; padding: 14px; border: none; box-shadow: 0 4px 10px rgba(234, 179, 8, 0.4);">💾 Save Configuration</button>
+        </div>
+      </aside>
+
+      <!-- Main Stage Viewport -->
+      <main class="viewport">
+        <div class="title">
+          <div class="title-left"><span>Live Visual Preview</span></div>
+          <div class="stage-pills">
+            <span class="stage-pill" id="door-status-pill">Interactive 3D Hinges</span>
+            <span class="stage-pill stage-pill-gold">Fixed Perspective</span>
+          </div>
+        </div>
+        
+        <div class="room-container" id="room-container">
+          <div class="room">
+            <div class="room-spotlight"></div>
+            <div id="layout-overflow-warning">⚠️ Too many cupboards to fit — reduce count or increase room width</div>
+            <div class="cupboard-row" id="cupboard-row"></div>
+            <div class="floor-reflection"></div>
+          </div>
+        </div>
+
+        <div class="specs-bar">
+          <div class="spec-item"><span class="spec-label">Room Dimensions</span><div class="spec-value" id="hud-dimensions">900mm × 350mm × 200mm</div></div>
+          <div class="spec-item"><span class="spec-label">Active Cupboards</span><div class="spec-value" id="hud-cupboards">1 Unit</div></div>
+          <div class="spec-item"><span class="spec-label">Shelving Tiers</span><div class="spec-value" id="hud-shelves">1 Shelf per Unit</div></div>
+          <div class="spec-item"><span class="spec-label">Door Mechanism</span><div class="spec-value" id="hud-doors">Solid Panel Doors</div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Automatically detect backend API base: points to http://localhost:3002/api when opened via file:// or non-3002 dev servers
+    const API_BASE = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '3002'))
+      ? 'http://localhost:3002/api'
+      : '/api';
+    window.API_BASE = API_BASE;
+
+    // Main customer data is loaded dynamically from the EXP 2 library-customers.json data source / API
+    (function() {
+      const state = { cupboards: 1, shelves: 1, doorStyle: 'solid', doorsOpen: {}, batchMode: 'all-closed' };
+      const bookColors = [
+        { bg: '#0f766e', border: '#99f6e4', spine: '#14b8a6', title: '#ccfbf1' },
+        { bg: '#3b1704', border: '#fed7aa', spine: '#78350f', title: '#fef3c7' },
+        { bg: '#9a3412', border: '#ffedd5', spine: '#c2410c', title: '#fff7ed' },
+        { bg: '#1e293b', border: '#cbd5e1', spine: '#334155', title: '#f1f5f9' },
+        { bg: '#b45309', border: '#fef08a', spine: '#d97706', title: '#fffbeb' },
+        { bg: '#881337', border: '#fecdd3', spine: '#9f1239', title: '#ffe4e6' },
+        { bg: '#1e3a8a', border: '#bfdbfe', spine: '#2563eb', title: '#eff6ff' },
+        { bg: '#064e3b', border: '#a7f3d0', spine: '#059669', title: '#ecfdf5' },
+        { bg: '#78350f', border: '#fde68a', spine: '#92400e', title: '#fefce8' },
+        { bg: '#4c1d95', border: '#ddd6fe', spine: '#6d28d9', title: '#f5f3ff' },
+        { bg: '#1f2937', border: '#9ca3af', spine: '#374151', title: '#f9fafb' },
+        { bg: '#831843', border: '#fbcfe8', spine: '#be185d', title: '#fdf2f8' }
+      ];
+
+      const row = document.getElementById('cupboard-row');
+      const cupInput = document.getElementById('input-cupboards');
+      const shInput = document.getElementById('input-shelves');
+      const inputRoomWidth = document.getElementById('input-room-width');
+      const inputRoomHeight = document.getElementById('input-room-height');
+      const inputRoomDepth = document.getElementById('input-room-depth');
+      const hudCupboards = document.getElementById('hud-cupboards');
+      const hudShelves = document.getElementById('hud-shelves');
+      const hudDoors = document.getElementById('hud-doors');
+      const hudDim = document.getElementById('hud-dimensions');
+      const doorStatusPill = document.getElementById('door-status-pill');
+
+      // ── Boundary Value Analysis (BVA) Limits & Helpers ───────────────────────
+      const BVA_LIMITS = {
+        width:  { min: 900, max: null,  label: 'Room Width',  unit: 'mm', minReason: 'space for 1 cupboard unit (900mm)' },
+        height: { min: 350, max: 3000,  label: 'Room Height', unit: 'mm', minReason: 'space for 1 shelf tier (350mm)' },
+        depth:  { min: 200, max: 1000,  label: 'Room Depth',  unit: 'mm', minReason: 'practical depth for bookshelves' },
+        cupboards: { min: 1, label: 'Cupboard Units' },
+        shelves:   { min: 1, max: 10, label: 'Shelves per Unit' }
+      };
+      window.BVA_LIMITS = BVA_LIMITS;
+
+      function setFieldError(fieldId, message, isWarning = false) {
+        const errEl  = document.getElementById(fieldId + '-error');
+        const wrapEl = document.getElementById(fieldId + '-input-wrap') || document.getElementById(fieldId);
+        if (errEl) {
+          errEl.textContent = message;
+          errEl.classList.toggle('visible', !!message);
+          errEl.classList.toggle('warning', !!isWarning);
+        }
+        if (wrapEl) {
+          wrapEl.classList.toggle('input-error', !!message && !isWarning);
+          wrapEl.classList.toggle('input-warning', !!message && isWarning);
+        }
+      }
+
+      // ── International Phone Validation (uses shared PhoneValidation module) ──
+      function getSelectedCountryIso() {
+        return (document.getElementById('customer-country-iso')?.value || '').trim();
+      }
+
+      function getSelectedCallingCode() {
+        return (document.getElementById('customer-country-code')?.value || '').trim();
+      }
+
+      function isValidCustomerPhone(value, isoOrCallingCode) {
+        if (!value) return false;
+        const digits = String(value).replace(/\D/g, '');
+        if (!digits) return false;
+        let iso = isoOrCallingCode || getSelectedCountryIso();
+        if (iso && window.PhoneValidation && !window.PhoneValidation.COUNTRY_MAP[iso]) {
+          const cleanCode = iso.startsWith('+') ? iso : '+' + iso;
+          const found = window.PhoneValidation.COUNTRIES.find(function(c) { return c.callingCode === cleanCode; });
+          iso = found ? found.iso : getSelectedCountryIso();
+        }
+        if (iso && window.PhoneValidation && window.PhoneValidation.COUNTRY_MAP[iso]) {
+          return window.PhoneValidation.validatePhone(digits, iso);
+        }
+        return false;
+      }
+
+      function getCustomerPhoneData() {
+        const iso = getSelectedCountryIso();
+        const callingCode = getSelectedCallingCode();
+        const phone = (document.getElementById('customer-phone')?.value || '').replace(/\D/g, '');
+        const country = window.PhoneValidation.getCountryByIso(iso);
+        const isValid = country ? window.PhoneValidation.validatePhone(phone, iso) : false;
+        return {
+          country: iso,
+          countryCode: callingCode,
+          phone: phone,
+          phoneNumber: phone,
+          fullPhone: isValid ? window.PhoneValidation.formatFullPhone(callingCode, phone) : ''
+        };
+      }
+
+      function setCountryDropdown(iso) {
+        const country = window.PhoneValidation.getCountryByIso(iso);
+        if (!country) return;
+        document.getElementById('customer-country-iso').value = iso;
+        document.getElementById('customer-country-code').value = country.callingCode;
+        document.getElementById('country-trigger-text').textContent = window.PhoneValidation.getOptionLabel(country);
+        const hint = window.PhoneValidation.getPhoneFormatHint(iso);
+        document.getElementById('customer-phone').placeholder = 'Phone (' + hint + ')';
+        document.getElementById('customer-phone').maxLength = country.maxLen + 2;
+        document.querySelectorAll('#country-options-list li').forEach(function(li) {
+          li.classList.toggle('selected', li.dataset.iso === iso);
+        });
+        onCountryChanged();
+      }
+      window.setCountryDropdown = setCountryDropdown;
+
+      function clearCountryDropdown() {
+        document.getElementById('customer-country-iso').value = '';
+        document.getElementById('customer-country-code').value = '';
+        document.getElementById('country-trigger-text').textContent = 'Select country';
+        document.getElementById('customer-phone').placeholder = 'Phone Number';
+        document.getElementById('customer-phone').maxLength = 20;
+        const trigger = document.getElementById('country-search-trigger');
+        if (trigger) trigger.classList.remove('input-error');
+      }
+      window.clearCountryDropdown = clearCountryDropdown;
+
+      function setCustomerPhoneFromRecord(record) {
+        if (!record) return;
+        const savedIso = record.country || record.countryIso || '';
+        let savedCode = record.countryCode || '';
+        const rawPhone = String(record.phoneNumber || record.phone || record.fullPhone || '').trim();
+        let iso = savedIso;
+        let digits = rawPhone.replace(/\D/g, '');
+
+        if (!iso && !savedCode && rawPhone.startsWith('+') && window.PhoneValidation) {
+          const sorted = window.PhoneValidation.COUNTRIES.slice().sort(function(a, b) { return b.callingCode.length - a.callingCode.length; });
+          for (var i = 0; i < sorted.length; i++) {
+            if (rawPhone.startsWith(sorted[i].callingCode)) {
+              iso = sorted[i].iso;
+              savedCode = sorted[i].callingCode;
+              digits = rawPhone.slice(sorted[i].callingCode.length).replace(/\D/g, '');
+              break;
+            }
+          }
+        } else if (!iso && savedCode && window.PhoneValidation) {
+          const cleanCode = savedCode.startsWith('+') ? savedCode : '+' + savedCode;
+          const found = window.PhoneValidation.COUNTRIES.find(function(c) { return c.callingCode === cleanCode; });
+          if (found) iso = found.iso;
+        }
+
+        if (iso && window.PhoneValidation && window.PhoneValidation.COUNTRY_MAP[iso]) {
+          setCountryDropdown(iso);
+        } else {
+          clearCountryDropdown();
+        }
+        document.getElementById('customer-phone').value = digits;
+        if (iso) validateCustomerField('customer-phone');
+      }
+
+      function onCountryChanged() {
+        const trigger = document.getElementById('country-search-trigger');
+        if (trigger) trigger.classList.remove('input-error');
+        validateCustomerField('customer-phone');
+      }
+
+      function formatCustomerPhone(record) {
+        if (!record) return 'Not provided';
+        const code = record.countryCode || '';
+        const phone = record.phoneNumber || record.phone || '';
+        const digits = String(phone).replace(/\D/g, '');
+        let iso = record.country || record.countryIso || '';
+        if (!iso && code && window.PhoneValidation) {
+          const cleanCode = code.startsWith('+') ? code : '+' + code;
+          const found = window.PhoneValidation.COUNTRIES.find(function(c) { return c.callingCode === cleanCode; });
+          if (found) iso = found.iso;
+        }
+        const country = iso && window.PhoneValidation ? window.PhoneValidation.getCountryByIso(iso) : null;
+        const flag = country ? country.flag + ' ' : '';
+        if (code && digits) {
+          return flag + (code.startsWith('+') ? code : '+' + code) + ' ' + digits;
+        }
+        if (digits) return flag + digits;
+        if (record.fullPhone) return record.fullPhone;
+        return phone ? String(phone) : 'Not provided';
+      }
+      window.formatCustomerPhone = formatCustomerPhone;
+
+      function isValidCustomerEmail(value) {
+        return /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(value);
+      }
+      window.setFieldError = setFieldError;
+
+      function validateDimension(field, value) {
+        const lim = BVA_LIMITS[field];
+        if (isNaN(value) || value === '' || value === null) {
+          setFieldError(field, `⚠️ ${lim.label} is required (minimum ${lim.min}${lim.unit}).`, false);
+          return false;
+        }
+        if (value <= 0) {
+          setFieldError(field, `⚠️ ${lim.label} must be greater than 0 mm (minimum is ${lim.min} ${lim.unit}).`, false);
+          return false;
+        }
+        if (value < lim.min) {
+          setFieldError(field, `⚠️ ${lim.label} (${value}${lim.unit}) must be at least ${lim.min}${lim.unit} (${lim.minReason}).`, false);
+          return false;
+        }
+        if (lim.max !== null && value > lim.max) {
+          setFieldError(field, `⚠️ ${lim.label} (${value}${lim.unit}) must not exceed ${lim.max}${lim.unit}.`, false);
+          return false;
+        }
+        setFieldError(field, ''); // clear warning/error
+        return true;
+      }
+
+      function validateCupboards(val) {
+        const rw = parseFloat(inputRoomWidth.value) || 0;
+        const maxAllowed = maxCupboards();
+        const num = parseInt(val, 10);
+        if (isNaN(num) || num < 1) {
+          setFieldError('cupboards', `⚠ Cupboard Units must be at least 1 unit.`, false);
+          return false;
+        }
+        if (num > maxAllowed) {
+          setFieldError('cupboards', `⚠ Capacity Warning: ${num} units exceed room width (${rw}mm). Max ${maxAllowed} unit(s) fit @ ${CUPBOARD_UNIT_WIDTH_MM}mm each.`, true);
+          return true;
+        }
+        setFieldError('cupboards', '');
+        return true;
+      }
+
+      function validateShelves(val) {
+        const rh = parseFloat(inputRoomHeight.value) || 0;
+        const maxAllowed = maxShelves();
+        const num = parseInt(val, 10);
+        if (isNaN(num) || num < 1) {
+          setFieldError('shelves', `⚠ Shelves must be at least 1 tier per unit.`, false);
+          return false;
+        }
+        if (num > 10) {
+          setFieldError('shelves', `⚠ Warning: Maximum allowed shelving tiers is 10.`, true);
+          return true;
+        }
+        if (num > maxAllowed) {
+          setFieldError('shelves', `⚠ Capacity Warning: ${num} tiers exceed room height (${rh}mm). Max ${maxAllowed} tier(s) fit @ ${SHELF_TIER_HEIGHT_MM}mm each.`, true);
+          return true;
+        }
+        setFieldError('shelves', '');
+        return true;
+      }
+
+      function validateCustomerField(field) {
+        if (field === 'customer-id') {
+          const v = (document.getElementById('customer-id')?.value || '').trim();
+          if (!v) {
+            setFieldError('customer-id', '⚠ Customer ID is required to save or export.', false);
+            return false;
+          }
+          setFieldError('customer-id', '');
+          return true;
+        }
+        if (field === 'customer-email') {
+          const v = document.getElementById('customer-email')?.value || '';
+          if (!isValidCustomerEmail(v)) {
+            setFieldError('customer-email', '⚠️ Enter a valid email address (example: fgdfs@gmail.com).', false);
+            return false;
+          }
+          setFieldError('customer-email', '');
+          return true;
+        }
+        if (field === 'customer-phone') {
+          const v = (document.getElementById('customer-phone')?.value || '').replace(/\D/g, '');
+          const iso = getSelectedCountryIso();
+          const trigger = document.getElementById('country-search-trigger');
+          if (!iso) {
+            if (trigger) trigger.classList.add('input-error');
+            setFieldError('customer-phone', '⚠️ Please select a country first.', false);
+            return false;
+          }
+          if (trigger) trigger.classList.remove('input-error');
+          if (!window.PhoneValidation || !window.PhoneValidation.validatePhone(v, iso)) {
+            const country = window.PhoneValidation ? window.PhoneValidation.getCountryByIso(iso) : null;
+            const hint = window.PhoneValidation ? window.PhoneValidation.getPhoneFormatHint(iso) : '10 digits';
+            const countryName = country ? country.name : 'the selected country';
+            setFieldError('customer-phone', '⚠️ Enter a valid phone number for ' + countryName + ' (' + hint + ').', false);
+            return false;
+          }
+          setFieldError('customer-phone', '');
+          return true;
+        }
+        if (field === 'customer-name') {
+          const v = (document.getElementById('customer-name')?.value || '').trim();
+          if (!v || v.length < 2) {
+            setFieldError('customer-name', '⚠ Customer name must be at least 2 characters.', false);
+            return false;
+          }
+          setFieldError('customer-name', '');
+          return true;
+        }
+        return true;
+      }
+
+      function hasBlockingErrors() {
+        const rw = parseFloat(inputRoomWidth.value);
+        const rh = parseFloat(inputRoomHeight.value);
+        const rd = parseFloat(inputRoomDepth.value);
+        const cid = (document.getElementById('customer-id')?.value || '').trim();
+        return !cid || isNaN(rw) || rw <= 0 || isNaN(rh) || rh <= 0 || isNaN(rd) || rd <= 0 || state.cupboards < 1 || state.shelves < 1;
+      }
+      // ────────────────────────────────────────────────────────────────────────
+
+      // Standard unit dimensions used for limit calculations
+      const CUPBOARD_UNIT_WIDTH_MM = 900;   // each cupboard unit is 900mm wide
+      const SHELF_TIER_HEIGHT_MM   = 350;   // each shelf tier needs 350mm of height
+
+      /** Returns the max cupboards allowed by current room width */
+      function maxCupboards() {
+        const rw = parseFloat(inputRoomWidth.value);
+        return (rw > 0) ? Math.max(1, Math.floor(rw / CUPBOARD_UNIT_WIDTH_MM)) : 1;
+      }
+      window.maxCupboards = maxCupboards;
+
+      /** Returns the max shelves allowed by current room height (hard cap: 10) */
+      function maxShelves() {
+        const rh = parseFloat(inputRoomHeight.value);
+        return (rh > 0) ? Math.min(10, Math.max(1, Math.floor(rh / SHELF_TIER_HEIGHT_MM))) : 10;
+      }
+      window.maxShelves = maxShelves;
+
+      /** Refresh the cupboard & shelf hints and enable/disable the + buttons */
+      function updateUnitLimitHints() {
+        const rw = parseFloat(inputRoomWidth.value) || 0;
+        const rh = parseFloat(inputRoomHeight.value) || 0;
+        const maxCup = maxCupboards();
+        const maxSh  = maxShelves();
+
+        // Cupboard hint
+        const cupHint = document.getElementById('cupboard-auto-hint');
+        if (cupHint) {
+          cupHint.textContent = rw > 0
+            ? `💡 Max ${maxCup} unit${maxCup !== 1 ? 's' : ''} @ ${CUPBOARD_UNIT_WIDTH_MM}mm each fit in ${rw}mm room`
+            : '💡 Enter room width to auto-calculate';
+        }
+
+        // Shelf hint
+        const shHint = document.getElementById('shelf-auto-hint');
+        if (shHint) {
+          shHint.textContent = rh > 0
+            ? `💡 Max ${maxSh} tier${maxSh !== 1 ? 's' : ''} @ ${SHELF_TIER_HEIGHT_MM}mm each fit in ${rh}mm room`
+            : '💡 Enter room height to auto-calculate';
+        }
+
+        // Disable + buttons when at the limit
+        const cupIncBtn = document.getElementById('cupboards-inc');
+        if (cupIncBtn) cupIncBtn.disabled = state.cupboards >= maxCup;
+        const shIncBtn = document.getElementById('shelves-inc');
+        if (shIncBtn) shIncBtn.disabled = state.shelves >= maxSh;
+      }
+
+      function updateDimensions() {
+        let rw = parseFloat(inputRoomWidth.value);
+        let rh = parseFloat(inputRoomHeight.value);
+        let rd = parseFloat(inputRoomDepth.value);
+
+        // Run inline validation for all three fields immediately
+        validateDimension('width',  isNaN(rw) ? NaN : rw);
+        validateDimension('height', isNaN(rh) ? NaN : rh);
+        validateDimension('depth',  isNaN(rd) ? NaN : rd);
+
+        if (isNaN(rw) || rw <= 0) rw = '';
+        if (isNaN(rh) || rh <= 0) rh = '';
+        if (isNaN(rd) || rd <= 0) rd = '';
+        hudDim.textContent = `${rw || 0}mm × ${rh || 0}mm × ${rd || 0}mm`;
+
+        // Auto-calculate and enforce cupboard count from room width
+        if (rw && rw > 0) {
+          const autoCups = Math.max(1, Math.floor(rw / CUPBOARD_UNIT_WIDTH_MM));
+          // Clamp current value if it now exceeds the new max
+          if (state.cupboards > autoCups) setCupboards(autoCups);
+          else {
+            validateCupboards(state.cupboards);
+          }
+        }
+
+        // Clamp shelves if room height shrank
+        if (rh && rh > 0) {
+          const maxSh = Math.min(10, Math.max(1, Math.floor(rh / SHELF_TIER_HEIGHT_MM)));
+          if (state.shelves > maxSh) setShelves(maxSh);
+          else {
+            validateShelves(state.shelves);
+          }
+        }
+
+        // Update hints & button states
+        updateUnitLimitHints();
+        requestAnimationFrame(updateLayout);
+
+        // Revert any inline visual styles that were breaking the layout
+        const roomEl = document.querySelector('.room');
+        if (roomEl) {
+          roomEl.style.minWidth = '';
+          roomEl.style.minHeight = '';
+        }
+      }
+      // Dimension inputs — listen on both 'input' (typing) and 'change' (blur/spinner) for reliability
+      inputRoomWidth.addEventListener('input', updateDimensions);
+      inputRoomWidth.addEventListener('change', updateDimensions);
+      inputRoomHeight.addEventListener('input', updateDimensions);
+      inputRoomHeight.addEventListener('change', updateDimensions);
+      inputRoomDepth.addEventListener('input', updateDimensions);
+      inputRoomDepth.addEventListener('change', updateDimensions);
+
+
+      // Width stepper buttons (step: 100mm, min: 900, max: unlimited)
+      document.getElementById('width-dec').addEventListener('click', () => {
+        const cur = parseInt(inputRoomWidth.value, 10) || 900;
+        const v = Math.max(900, cur - 100);
+        inputRoomWidth.value = v;
+        updateDimensions();
+      });
+      document.getElementById('width-inc').addEventListener('click', () => {
+        const cur = parseInt(inputRoomWidth.value, 10) || 900;
+        const v = cur + 100;
+        inputRoomWidth.value = v;
+        updateDimensions();
+      });
+
+      // Height stepper buttons (step: 100mm, min: 350, max: 3000)
+      document.getElementById('height-dec').addEventListener('click', () => {
+        const cur = parseInt(inputRoomHeight.value, 10) || 350;
+        const v = Math.max(350, cur - 100);
+        inputRoomHeight.value = v;
+        updateDimensions();
+      });
+      document.getElementById('height-inc').addEventListener('click', () => {
+        const cur = parseInt(inputRoomHeight.value, 10) || 350;
+        const v = Math.min(3000, cur + 100);
+        inputRoomHeight.value = v;
+        updateDimensions();
+      });
+
+      // Depth stepper buttons (step: 50mm, min: 200, max: 1000)
+      document.getElementById('depth-dec').addEventListener('click', () => {
+        const cur = parseInt(inputRoomDepth.value, 10) || 200;
+        const v = Math.max(200, cur - 50);
+        inputRoomDepth.value = v;
+        updateDimensions();
+      });
+      document.getElementById('depth-inc').addEventListener('click', () => {
+        const cur = parseInt(inputRoomDepth.value, 10) || 200;
+        const v = Math.min(1000, cur + 50);
+        inputRoomDepth.value = v;
+        updateDimensions();
+      });
+
+      function isDoorOpen(id, side) {
+        // 1. Explicit individual door override always takes highest priority
+        if (state.doorsOpen[id] !== undefined) {
+          return !!state.doorsOpen[id];
+        }
+
+        // 2. Persistent batch action preference
+        const isLeft = side === 'left' || id.includes('left');
+        const isRight = side === 'right' || id.includes('right');
+        const isBoth = side === 'both' || (!isLeft && !isRight);
+
+        if (state.batchMode === 'all-open') {
+          return true;
+        }
+        if (state.batchMode === 'all-closed') {
+          return false;
+        }
+        if (state.batchMode === 'left-open') {
+          return isLeft || isBoth;
+        }
+        if (state.batchMode === 'left-closed') {
+          return false;
+        }
+        if (state.batchMode === 'right-open') {
+          return isRight || isBoth;
+        }
+        if (state.batchMode === 'right-closed') {
+          return false;
+        }
+
+        // 3. Default fallback
+        return false;
+      }
+
+      function generateBooksHTML(seed, numShelves) {
+        const count = 13 + (seed % 4);
+        let books = '';
+        for (let i = 0; i < count; i++) {
+          if (i > 0 && i % 4 === 0) books += '<div class="book-divider"></div>';
+          const c = bookColors[(i * 3 + seed * 7) % bookColors.length];
+          const h = 68 + ((i * 19 + seed * 13) % 28);
+          const w = 9 + ((i * 7 + seed * 5) % 8);
+          const tilt = i === count - 1 && seed % 2 === 0 ? 'transform: rotate(6.5deg); transform-origin: bottom left; margin-left: 3px;' : (i === 0 && seed % 2 === 1 ? 'transform: rotate(-6deg); transform-origin: bottom right; margin-right: 3px;' : '');
+          books += `<div class="book" style="height:${h}%; width:${w}px; background-color:${c.bg}; border-color:${c.border}; ${tilt}"><span class="spine-line" style="background:${c.spine}"></span><span class="spine-title" style="background:${c.title}"></span><span class="spine-line" style="background:${c.spine}"></span></div>`;
+        }
+        return `<div class="books-row">${books}</div>`;
+      }
+
+      function renderCupboards(instantTransition = true) {
+        if (instantTransition) {
+          row.classList.add('no-transition');
+        }
+
+        let html = '';
+        const { cupboards: numCups, shelves: numShelves, doorStyle: style } = state;
+
+        for (let c = 1; c <= numCups; c++) {
+          let tiersHTML = '';
+          for (let s = 1; s <= numShelves; s++) {
+            tiersHTML += `<div class="shelf-tier">${generateBooksHTML(c * 20 + s + numShelves, numShelves)}<div class="shelf-plank"><span class="shelf-peg left"></span><span class="shelf-peg right"></span></div></div>`;
+          }
+
+          let doorsHTML = '';
+          if (style === 'solid') {
+            const lKey = `c${c}-solid-left`, rKey = `c${c}-solid-right`;
+            const isLeftOpen = isDoorOpen(lKey, 'left');
+            const isRightOpen = isDoorOpen(rKey, 'right');
+            doorsHTML = `
+              <div class="solid-doors-wrapper">
+                <div class="solid-door solid-door-left ${isLeftOpen ? 'is-open' : ''}" data-door-id="${lKey}" data-side="left">
+                  <div class="door-inner-face"><div class="door-frame"><div class="door-inner-bevel"></div></div><div class="door-handle door-handle-left"></div><div class="hinge hinge-top"></div><div class="hinge hinge-bottom"></div></div>
+                </div>
+                <div class="solid-door solid-door-right ${isRightOpen ? 'is-open' : ''}" data-door-id="${rKey}" data-side="right">
+                  <div class="door-inner-face"><div class="door-frame"><div class="door-inner-bevel"></div></div><div class="door-handle door-handle-right"></div><div class="hinge hinge-top"></div><div class="hinge hinge-bottom"></div></div>
+                </div>
+              </div>`;
+          } else if (style === 'sliding') {
+            let rowsHTML = '';
+            for (let s = 1; s <= numShelves; s++) {
+              const lKey = `c${c}-s${s}-glass-left`, rKey = `c${c}-s${s}-glass-right`;
+              const isLeftOpen = isDoorOpen(lKey, 'left');
+              const isRightOpen = isDoorOpen(rKey, 'right');
+              rowsHTML += `
+                <div class="sliding-door-row">
+                  <div class="sliding-track-frame">
+                    <div class="glass-door glass-door-left ${isLeftOpen ? 'is-open' : ''}" data-door-id="${lKey}" data-side="left"><span class="glass-sheen"></span><i class="glass-handle glass-handle-left"></i></div>
+                    <div class="glass-door glass-door-right ${isRightOpen ? 'is-open' : ''}" data-door-id="${rKey}" data-side="right"><span class="glass-sheen"></span><i class="glass-handle glass-handle-right"></i></div>
+                  </div>
+                </div>`;
+            }
+            doorsHTML = `<div class="glass-doors-wrapper">${rowsHTML}</div>`;
+          } else if (style === 'toplift') {
+            let rowsHTML = '';
+            for (let s = 1; s <= numShelves; s++) {
+              const dKey = `c${c}-s${s}-toplift`;
+              const isOpen = isDoorOpen(dKey, 'both');
+              rowsHTML += `<div class="toplift-door-row"><div class="toplift-panel ${isOpen ? 'is-open' : ''}" data-door-id="${dKey}" data-side="both"><div class="toplift-hinge-bar"></div><div class="toplift-inner-bevel"></div><i class="toplift-handle"></i></div></div>`;
+            }
+            doorsHTML = `<div class="toplift-doors-wrapper">${rowsHTML}</div>`;
+          }
+
+          html += `
+            <div class="cupboard" data-cupboard="${c}">
+              <div class="top"><span class="brass-screw left"></span><span class="cupboard-title">CUPBOARD ${c}</span><span class="brass-screw right"></span></div>
+              <div class="cupboard-interior"><div class="shelves-container">${tiersHTML}</div>${doorsHTML}</div>
+              <div class="cupboard-base"></div>
+            </div>`;
+        }
+
+        row.innerHTML = html;
+        updateHUD();
+        attachDoorListeners();
+        updateSlidingPhysics();
+        // Recalculate layout scale after DOM is updated
+        requestAnimationFrame(updateLayout);
+
+        if (instantTransition) {
+          void row.offsetHeight;
+          requestAnimationFrame(() => {
+            row.classList.remove('no-transition');
+          });
+        }
+      }
+
+      // ── Layout Engine: scale cupboards to fit room preview ──────────────────
+      function updateLayout() {
+        const container = document.getElementById('room-container');
+        if (!container) return;
+
+        const rw = parseFloat(inputRoomWidth.value) || 900;
+        const rh = parseFloat(inputRoomHeight.value) || 350;
+        const n  = state.cupboards;
+        const ROOM_PAD_X = 16;      // px padding each side inside room
+        const ROOM_PAD_BOTTOM = 12; // px bottom padding
+        const MIN_CUP_W = 60;       // px minimum cupboard width
+        const MIN_SHELF_H = 40;     // px minimum shelf tier height
+        const TOP_BAR_H = 28;       // px cupboard top bar
+        const BASE_H = 10;          // px cupboard base
+
+        const availW = container.clientWidth  - ROOM_PAD_X * 2;
+        const availH = container.clientHeight - ROOM_PAD_BOTTOM;
+
+        // Gap between cupboards (scales with available width)
+        const rawGap = Math.max(4, Math.round(availW * 0.012));
+
+        // cupW * n + rawGap * (n-1) <= availW  =>  cupW = (availW - rawGap*(n-1)) / n
+        let cupW = Math.floor((availW - rawGap * (n - 1)) / n);
+        cupW = Math.max(cupW, MIN_CUP_W);
+
+        // shelfH * numShelves + TOP_BAR_H + BASE_H <= availH
+        const shelves = state.shelves;
+        let shelfH = Math.floor((availH - TOP_BAR_H - BASE_H) / shelves);
+        shelfH = Math.max(shelfH, MIN_SHELF_H);
+
+        // Detect overflow: total width of cupboards exceeds container
+        const totalW = cupW * n + rawGap * (n - 1) + ROOM_PAD_X * 2;
+        const overflowing = cupW <= MIN_CUP_W && totalW > container.clientWidth;
+        const warnEl = document.getElementById('layout-overflow-warning');
+        if (warnEl) warnEl.style.display = overflowing ? 'block' : 'none';
+
+        // Apply CSS custom properties to cupboard-row (inherits to all cupboards & shelves)
+        row.style.setProperty('--cupboard-w', cupW + 'px');
+        row.style.setProperty('--shelf-h', shelfH + 'px');
+        row.style.setProperty('--cup-gap', rawGap + 'px');
+        row.style.setProperty('--room-pad-x', ROOM_PAD_X + 'px');
+
+        // Adjust cupboard-title font size
+        const titleScale = Math.max(0.45, Math.min(0.68, cupW / 160 * 0.68));
+        row.querySelectorAll('.cupboard-title').forEach(el => {
+          el.style.fontSize = titleScale + 'rem';
+          el.style.letterSpacing = titleScale < 0.55 ? '0.5px' : '1.5px';
+        });
+      }
+      window.updateLayout = updateLayout;
+
+      function updateSlidingPhysics() {
+        if (state.doorStyle !== 'sliding') return;
+        row.querySelectorAll('.sliding-door-row').forEach(r => {
+          const trackWidth = r.getBoundingClientRect().width || 150;
+          const leftDoor = r.querySelector('.glass-door-left'), rightDoor = r.querySelector('.glass-door-right');
+          if (!leftDoor || !rightDoor) return;
+          const doorWidth = leftDoor.getBoundingClientRect().width || (trackWidth / 2 - 2);
+          const maxTravel = Math.max(10, Math.floor(doorWidth * 0.85));
+
+          const leftId = leftDoor.getAttribute('data-door-id');
+          const rightId = rightDoor.getAttribute('data-door-id');
+          const isLeftOpen = isDoorOpen(leftId, 'left');
+          const isRightOpen = isDoorOpen(rightId, 'right');
+          leftDoor.style.transform = `translateX(${isLeftOpen ? maxTravel : 0}px)`;
+          rightDoor.style.transform = `translateX(${isRightOpen ? -maxTravel : 0}px)`;
+        });
+      }
+
+      function attachDoorListeners() {
+        row.querySelectorAll('[data-door-id]').forEach(door => {
+          door.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const id = this.getAttribute('data-door-id');
+            const side = this.getAttribute('data-side');
+            const currentlyOpen = isDoorOpen(id, side);
+            const nextState = !currentlyOpen;
+            this.classList.toggle('is-open', nextState);
+            state.doorsOpen[id] = nextState;
+            if (state.doorStyle === 'sliding') updateSlidingPhysics();
+            updateHUD();
+          });
+        });
+      }
+
+      function updateHUD() {
+        hudCupboards.textContent = `${state.cupboards} ${state.cupboards === 1 ? 'Unit' : 'Units'}`;
+        hudShelves.textContent = `${state.shelves} ${state.shelves === 1 ? 'Shelf per Unit' : 'Shelves per Unit'}`;
+        const doorNames = { open: 'Open Bookshelf', solid: 'Solid Panel Walnut Doors', sliding: 'Sliding Tempered Glass Doors', toplift: 'Top-Lift Hinged Doors' };
+        hudDoors.textContent = doorNames[state.doorStyle] || 'Custom';
+
+        const openCount = row.querySelectorAll('[data-door-id].is-open').length;
+        doorStatusPill.textContent = state.doorStyle === 'open' ? 'Display Open' : (openCount > 0 ? `${openCount} Door Panel${openCount > 1 ? 's' : ''} Open` : 'All Doors Closed');
+      }
+
+      function setCupboards(val) {
+        let n = parseInt(val, 10);
+        if (isNaN(n) || n < 1) n = 1;
+        const max = maxCupboards();
+        // Hard-clamp: never render more cupboards than the room can fit
+        if (n > max) {
+          n = max;
+          cupInput.value = n;
+          setFieldError('cupboards', `⚠ Max ${max} unit(s) fit in ${parseFloat(inputRoomWidth.value) || 0}mm room @ ${CUPBOARD_UNIT_WIDTH_MM}mm each. Value clamped to ${max}.`, true);
+        } else {
+          setFieldError('cupboards', '');
+          cupInput.value = n;
+        }
+        state.cupboards = n;
+        cupInput.max = max;
+        updateUnitLimitHints();
+        renderCupboards();
+        if (window.notifyCustomerAltered) window.notifyCustomerAltered('Altered cupboard count');
+      }
+
+      function setShelves(val) {
+        let n = parseInt(val, 10);
+        if (isNaN(n) || n < 1) n = 1;
+        const max = maxShelves();
+        // Hard-clamp: never render more shelf tiers than the room can fit
+        if (n > max) {
+          n = max;
+          shInput.value = n;
+          setFieldError('shelves', `⚠ Max ${max} tier(s) fit in ${parseFloat(inputRoomHeight.value) || 0}mm room @ ${SHELF_TIER_HEIGHT_MM}mm each. Value clamped to ${max}.`, true);
+        } else {
+          setFieldError('shelves', '');
+          shInput.value = n;
+        }
+        state.shelves = n;
+        shInput.max = max;
+        updateUnitLimitHints();
+        renderCupboards();
+        if (window.notifyCustomerAltered) window.notifyCustomerAltered('Altered shelf tier count');
+      }
+
+      function setDoorStyle(styleName, preserveDoors = false) {
+        state.doorStyle = styleName;
+        if (!preserveDoors) state.doorsOpen = {};
+        document.querySelectorAll('.btn-door-style').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-style') === styleName));
+        renderCupboards();
+        if (window.notifyCustomerAltered && !preserveDoors) window.notifyCustomerAltered(`Altered door style to ${styleName}`);
+      }
+
+      function toggleDoorsBatch(sideFilter, shouldOpen) {
+        if (sideFilter === 'all') {
+          state.batchMode = shouldOpen ? 'all-open' : 'all-closed';
+        } else if (sideFilter === 'left') {
+          state.batchMode = shouldOpen ? 'left-open' : 'left-closed';
+        } else if (sideFilter === 'right') {
+          state.batchMode = shouldOpen ? 'right-open' : 'right-closed';
+        }
+
+        // Clear individual overrides so all doors adhere to the newly chosen batch mode
+        state.doorsOpen = {};
+
+        row.querySelectorAll('[data-door-id]').forEach(door => {
+          const id = door.getAttribute('data-door-id');
+          const side = door.getAttribute('data-side');
+          const open = isDoorOpen(id, side);
+          door.classList.toggle('is-open', open);
+        });
+
+        if (state.doorStyle === 'sliding') updateSlidingPhysics();
+        updateHUD();
+      }
+
+      // Event Listeners for Cupboards and Shelves
+      cupInput.addEventListener('input', () => {
+        if (cupInput.value !== '') {
+          const max = maxCupboards();
+          const typed = parseInt(cupInput.value, 10);
+          // Clamp the input field value immediately if it exceeds max
+          if (!isNaN(typed) && typed > max) cupInput.value = max;
+          setCupboards(cupInput.value);
+        } else {
+          validateCupboards('');
+        }
+      });
+      cupInput.addEventListener('change', () => setCupboards(cupInput.value || 1));
+      document.getElementById('cupboards-dec').addEventListener('click', () => setCupboards(Math.max(1, state.cupboards - 1)));
+      document.getElementById('cupboards-inc').addEventListener('click', () => {
+        const max = maxCupboards();
+        if (state.cupboards >= max) return; // already at room limit, do nothing
+        setCupboards(state.cupboards + 1);
+      });
+
+      shInput.addEventListener('input', () => {
+        if (shInput.value !== '') {
+          const max = maxShelves();
+          const typed = parseInt(shInput.value, 10);
+          // Clamp the input field value immediately if it exceeds max
+          if (!isNaN(typed) && typed > max) shInput.value = max;
+          setShelves(shInput.value);
+        } else {
+          validateShelves('');
+        }
+      });
+      shInput.addEventListener('change', () => setShelves(shInput.value || 1));
+      document.getElementById('shelves-dec').addEventListener('click', () => setShelves(Math.max(1, state.shelves - 1)));
+      document.getElementById('shelves-inc').addEventListener('click', () => {
+        const max = maxShelves();
+        if (state.shelves >= max) return; // already at room limit, do nothing
+        setShelves(state.shelves + 1);
+      });
+
+      // Customer fields live validation listeners
+      ['customer-id', 'customer-name', 'customer-phone', 'customer-email'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => {
+            if (id === 'customer-phone') el.value = el.value.replace(/[^0-9]/g, '');
+            validateCustomerField(id);
+          });
+          el.addEventListener('blur', () => validateCustomerField(id));
+        }
+      });
+
+      // ── Searchable Country Dropdown Init ──
+      (function initCountryDropdown() {
+        const trigger = document.getElementById('country-search-trigger');
+        const panel = document.getElementById('country-dropdown-panel');
+        const searchInput = document.getElementById('country-search-input');
+        const optionsList = document.getElementById('country-options-list');
+        let highlightedIndex = -1;
+
+        function updateHighlight(items) {
+          items.forEach((item, idx) => {
+            item.classList.toggle('highlighted', idx === highlightedIndex);
+            if (idx === highlightedIndex) {
+              item.scrollIntoView({ block: 'nearest' });
+            }
+          });
+        }
+
+        function renderOptions(query) {
+          if (!window.PhoneValidation || !window.PhoneValidation.searchCountries) {
+            optionsList.innerHTML = '<li class="country-no-results">No countries found</li>';
+            return;
+          }
+          const results = window.PhoneValidation.searchCountries(query || '');
+          const currentIso = document.getElementById('customer-country-iso').value;
+          highlightedIndex = results.length > 0 ? 0 : -1;
+          if (results.length === 0) {
+            optionsList.innerHTML = '<li class="country-no-results">No countries found</li>';
+            return;
+          }
+          optionsList.innerHTML = results.map((c, idx) =>
+            `<li data-iso="${c.iso}" class="${c.iso === currentIso ? 'selected' : ''} ${idx === 0 ? 'highlighted' : ''}">${c.flag} ${c.name} (${c.callingCode})</li>`
+          ).join('');
+          optionsList.querySelectorAll('li[data-iso]').forEach((li, idx) => {
+            li.addEventListener('mouseenter', () => {
+              highlightedIndex = idx;
+              const all = Array.from(optionsList.querySelectorAll('li[data-iso]'));
+              updateHighlight(all);
+            });
+            li.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              setCountryDropdown(li.dataset.iso);
+              closeDropdown();
+              validateCustomerField('customer-phone');
+            });
+          });
+        }
+
+        function openDropdown() {
+          panel.classList.add('open');
+          trigger.classList.add('open');
+          trigger.setAttribute('aria-expanded', 'true');
+          searchInput.value = '';
+          renderOptions('');
+          setTimeout(() => searchInput.focus(), 10);
+        }
+
+        function closeDropdown() {
+          panel.classList.remove('open');
+          trigger.classList.remove('open');
+          trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (panel.classList.contains('open')) closeDropdown();
+          else openDropdown();
+        });
+
+        searchInput.addEventListener('input', () => renderOptions(searchInput.value));
+        searchInput.addEventListener('keydown', (e) => {
+          const items = Array.from(optionsList.querySelectorAll('li[data-iso]'));
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (items.length > 0) {
+              highlightedIndex = (highlightedIndex + 1) % items.length;
+              updateHighlight(items);
+            }
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (items.length > 0) {
+              highlightedIndex = (highlightedIndex - 1 + items.length) % items.length;
+              updateHighlight(items);
+            }
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (highlightedIndex >= 0 && items[highlightedIndex]) {
+              setCountryDropdown(items[highlightedIndex].dataset.iso);
+              closeDropdown();
+              validateCustomerField('customer-phone');
+            } else if (items.length === 1) {
+              setCountryDropdown(items[0].dataset.iso);
+              closeDropdown();
+              validateCustomerField('customer-phone');
+            }
+          } else if (e.key === 'Escape') {
+            closeDropdown();
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!document.getElementById('country-search-wrap').contains(e.target)) closeDropdown();
+        });
+
+        renderOptions('');
+      })();
+
+      document.querySelectorAll('.btn-door-style').forEach(btn => btn.addEventListener('click', () => setDoorStyle(btn.getAttribute('data-style'))));
+
+      document.getElementById('btn-open-all').addEventListener('click', () => toggleDoorsBatch('all', true));
+      document.getElementById('btn-close-all').addEventListener('click', () => toggleDoorsBatch('all', false));
+      document.getElementById('btn-open-left').addEventListener('click', () => toggleDoorsBatch('left', true));
+      document.getElementById('btn-close-left').addEventListener('click', () => toggleDoorsBatch('left', false));
+      document.getElementById('btn-open-right').addEventListener('click', () => toggleDoorsBatch('right', true));
+      document.getElementById('btn-close-right').addEventListener('click', () => toggleDoorsBatch('right', false));
+
+      document.getElementById('btn-generate').addEventListener('click', () => {
+        const rw = parseFloat(inputRoomWidth.value);
+        const rh = parseFloat(inputRoomHeight.value);
+        const rd = parseFloat(inputRoomDepth.value);
+
+        // Run all dimension validations (shows inline warnings/errors)
+        const wOk = validateDimension('width',  rw);
+        const hOk = validateDimension('height', rh);
+        const dOk = validateDimension('depth',  rd);
+        const cOk = validateCupboards(state.cupboards);
+        const sOk = validateShelves(state.shelves);
+        const phoneOk = validateCustomerField('customer-phone');
+        const emailOk = validateCustomerField('customer-email');
+
+        if (isNaN(rw) || rw <= 0 || isNaN(rh) || rh <= 0 || isNaN(rd) || rd <= 0 || !cOk || !sOk || !phoneOk || !emailOk) {
+          showToast('⚠️ Please resolve input validation errors before generating.');
+          return;
+        }
+
+        document.getElementById('generate-alert').style.display = 'none';
+        renderCupboards();
+      });
+
+      document.getElementById('btn-accept').addEventListener('click', () => {
+        document.getElementById('generate-alert').style.display = 'block';
+        document.getElementById('btn-save').click();
+      });
+
+      document.getElementById('btn-redesign').addEventListener('click', () => {
+        document.getElementById('generate-alert').style.display = 'none';
+      });
+
+      let currentEditingCustomerId = null; window._cadCurrentCustId = null; if (window.openCaForCustomer) window.openCaForCustomer(null);
+
+      function updateCustomerIdStatus(text, color) {
+        const el = document.getElementById('customer-id-status');
+        if (el) {
+          el.textContent = text;
+          el.style.color = color || 'var(--text-sub)';
+        }
+      }
+
+      // ────────────────────────────────────────────────────────────────────────
+      // Anonymous Browser Session & Activity Tracking
+      // ────────────────────────────────────────────────────────────────────────
+      const BEP_SESSION_ID_KEY = 'bep_anon_session_id';
+      const BEP_SESSION_START_KEY = 'bep_anon_session_start';
+      const BEP_SESSION_LOGGED_KEY = 'bep_anon_session_logged';
+
+      function getOrCreateSessionId() {
+        let sid = sessionStorage.getItem(BEP_SESSION_ID_KEY);
+        if (!sid) {
+          sid = 'SES-' + Math.floor(100000 + Math.random() * 900000);
+          sessionStorage.setItem(BEP_SESSION_ID_KEY, sid);
+          sessionStorage.setItem(BEP_SESSION_START_KEY, Date.now().toString());
+        }
+        return sid;
+      }
+
+      function getSessionDurationSeconds() {
+        getOrCreateSessionId();
+        const start = parseInt(sessionStorage.getItem(BEP_SESSION_START_KEY) || '0', 10);
+        if (!start) return 1;
+        return Math.max(1, Math.round((Date.now() - start) / 1000));
+      }
+
+      async function logClientActivity(action, details = '', customCustId = null, customCustName = null) {
+        try {
+          const custId = customCustId || (document.getElementById('customer-id')?.value || '').trim() || 'GUEST';
+          const custName = customCustName || (document.getElementById('customer-name')?.value || '').trim() || 'Visitor';
+          const duration = getSessionDurationSeconds();
+          await fetch(API_BASE + '/activity', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              customerId: custId,
+              customerName: custName,
+              action: action,
+              details: details || `Anonymous customer activity: ${action}`,
+              sessionDurationSeconds: duration
+            })
+          });
+        } catch (_) {}
+      }
+      window.logClientActivity = logClientActivity;
+
+      // Auto-log initial anonymous session start once per browser tab
+      (function initAnonymousSession() {
+        try {
+          getOrCreateSessionId();
+          if (!sessionStorage.getItem(BEP_SESSION_LOGGED_KEY)) {
+            sessionStorage.setItem(BEP_SESSION_LOGGED_KEY, 'true');
+            logClientActivity('SESSION_START', 'Customer started anonymous browser session');
+          }
+        } catch (_) {}
+      })();
+
+      // Debounced Alteration Tracker for real-time dimension and design changes
+      let alterDebounceTimer = null;
+      function notifyCustomerAltered(changeDetail = 'Altered cupboard design parameters') {
+        clearTimeout(alterDebounceTimer);
+        alterDebounceTimer = setTimeout(() => {
+          const cid = (document.getElementById('customer-id')?.value || '').trim();
+          if (cid) {
+            logClientActivity('CUSTOMER_ALTER', changeDetail, cid);
+          }
+        }, 1200);
+      }
+      window.notifyCustomerAltered = notifyCustomerAltered;
+
+      // ────────────────────────────────────────────────────────────────────────
+      // Customer Activity Dashboard State & Rendering
+      // ────────────────────────────────────────────────────────────────────────
+      let allActivityRecords = [];
+      const knownCustomerIds = new Set();
+
+      function getActivityBadgeClass(action) {
+        const act = String(action || '').toUpperCase();
+        if (act.includes('CREATE')) return 'cad-badge-create';
+        if (act.includes('UPDATE')) return 'cad-badge-update';
+        if (act.includes('ALTER')) return 'cad-badge-alter';
+        if (act.includes('DELETE') || act.includes('CLEAR')) return 'cad-badge-delete';
+        if (act.includes('SESSION')) return 'cad-badge-session';
+        if (act.includes('OPEN')) return 'cad-badge-open';
+        return 'cad-badge-other';
+      }
+
+      function renderActivityTable() {
+        const tbody = document.getElementById('cad-table-tbody');
+        const emptyMsg = document.getElementById('cad-empty-msg');
+        const table = document.getElementById('cad-table');
+        const custFilter = document.getElementById('cad-filter-customer')?.value || 'ALL';
+        const typeFilter = document.getElementById('cad-filter-type')?.value || 'ALL';
+        if (!tbody) return;
+
+        let filtered = allActivityRecords;
+        if (custFilter !== 'ALL') {
+          filtered = filtered.filter(item =>
+            String(item.customerId || '').toUpperCase() === custFilter.toUpperCase()
+          );
+        }
+        if (typeFilter !== 'ALL') {
+          filtered = filtered.filter(item => {
+            const act = String(item.action || '').toUpperCase();
+            if (typeFilter === 'CUSTOMER_UPDATE') return act.includes('UPDATE');
+            if (typeFilter === 'CUSTOMER_CREATE') return act.includes('CREATE');
+            if (typeFilter === 'CUSTOMER_ALTER') return act.includes('ALTER');
+            if (typeFilter === 'CUSTOMER_DELETED') return act.includes('DELETE') || act.includes('CLEAR');
+            if (typeFilter === 'CUSTOMER_OPEN') return act.includes('OPEN');
+            if (typeFilter === 'SESSION_START') return act.includes('SESSION');
+            return act === typeFilter.toUpperCase();
+          });
+        }
+
+        tbody.replaceChildren();
+
+        if (filtered.length === 0) {
+          if (emptyMsg) {
+            emptyMsg.textContent = custFilter !== 'ALL'
+              ? `No activity records found for customer "${custFilter}".`
+              : 'No customer activity recorded yet.';
+            emptyMsg.style.display = 'block';
+          }
+          if (table) table.style.display = 'none';
+          return;
+        }
+
+        if (emptyMsg) emptyMsg.style.display = 'none';
+        if (table) table.style.display = 'table';
+
+        const fragment = document.createDocumentFragment();
+        filtered.forEach(entry => {
+          const tr = document.createElement('tr');
+
+          // 1. Customer ID
+          const tdId = document.createElement('td');
+          const idSpan = document.createElement('span');
+          idSpan.style.fontFamily = 'monospace';
+          idSpan.style.fontWeight = '700';
+          idSpan.style.color = '#facc15';
+          idSpan.textContent = entry.customerId || 'ANON';
+          tdId.appendChild(idSpan);
+
+          // 2. Customer Name
+          const tdName = document.createElement('td');
+          tdName.textContent = entry.customerName || 'Visitor';
+          tdName.title = entry.customerName || 'Visitor';
+
+          // 3. Activity
+          const tdAct = document.createElement('td');
+          const badge = document.createElement('span');
+          badge.className = 'cad-badge ' + getActivityBadgeClass(entry.action);
+          badge.textContent = entry.activity || String(entry.action || 'Activity').replace(/_/g, ' ');
+          if (entry.details) badge.title = entry.details;
+          tdAct.appendChild(badge);
+
+          // 4. Date & Time
+          const tdTime = document.createElement('td');
+          const timeSpan = document.createElement('span');
+          timeSpan.style.fontSize = '0.68rem';
+          timeSpan.style.color = '#94a3b8';
+          timeSpan.textContent = entry.dateTime || entry.date || 'Recent';
+          tdTime.appendChild(timeSpan);
+
+          tr.appendChild(tdId);
+          tr.appendChild(tdName);
+          tr.appendChild(tdAct);
+          tr.appendChild(tdTime);
+
+          fragment.appendChild(tr);
+        });
+
+        tbody.appendChild(fragment);
+      }
+
+      function updateCustomerFilterDropdown(selectedId = null) {
+        const custSelect = document.getElementById('cad-filter-customer');
+        if (!custSelect) return;
+
+        const currentVal = selectedId || custSelect.value || 'ALL';
+        custSelect.replaceChildren();
+
+        const optAll = document.createElement('option');
+        optAll.value = 'ALL';
+        optAll.textContent = 'All Customers';
+        custSelect.appendChild(optAll);
+
+        const sortedIds = Array.from(knownCustomerIds).sort();
+        sortedIds.forEach(id => {
+          if (!id || id === 'ANON' || id === 'ANON-VISITOR' || id === 'GUEST') return;
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = id;
+          custSelect.appendChild(opt);
+        });
+
+        if (currentVal && (currentVal === 'ALL' || knownCustomerIds.has(currentVal.toUpperCase()))) {
+          custSelect.value = currentVal === 'ALL' ? 'ALL' : currentVal.toUpperCase();
+        } else {
+          custSelect.value = 'ALL';
+        }
+      }
+
+      // loadCustomerActivity: fetches data and updates internal state.
+      // The full UI is now in the Customer Activity Dashboard modal (ca-overlay).
+      async function loadCustomerActivity(targetCustomerId) {
+        const activeId = String(
+          targetCustomerId ||
+          currentEditingCustomerId ||
+          ''
+        ).trim().toUpperCase();
+
+        try {
+          const res = await fetch(API_BASE + '/alter/activity');
+          if (!res.ok) throw new Error('Could not load customer activity.');
+          const data = await res.json();
+          if (!data.success) throw new Error(data.message || 'Could not load customer activity.');
+
+          const countsByCustomer = data.countsByCustomer || (data.trackerStats && data.trackerStats.countsByCustomer) || {};
+          allActivityRecords = Array.isArray(data.log) ? data.log : [];
+
+          // Update internal customer ID set for other scripts
+          knownCustomerIds.clear();
+          allActivityRecords.forEach(r => {
+            if (r.customerId && r.customerId !== 'ANON' && r.customerId !== 'ANON-VISITOR' && r.customerId !== 'GUEST') {
+              knownCustomerIds.add(String(r.customerId).toUpperCase());
+            }
+          });
+          Object.keys(countsByCustomer || {}).forEach(k => {
+            if (k) knownCustomerIds.add(String(k).toUpperCase());
+          });
+          if (activeId && activeId !== 'ANON' && activeId !== 'GUEST') {
+            knownCustomerIds.add(activeId);
+          }
+        } catch (err) {
+          // Silent — the modal shows the error when opened
+          console.warn('[loadCustomerActivity]', err.message);
+        }
+      }
+      window.loadCustomerActivity = loadCustomerActivity;
+
+      function fetchNextCustomerId(setInputValue = true) {
+        return fetch(API_BASE + '/next-customer-id')
+          .then(res => res.json())
+          .then(result => {
+            const nextId = result.nextId || ('CUST-' + Math.floor(1000 + Math.random() * 9000));
+            if (setInputValue) {
+              document.getElementById('customer-id').value = nextId;
+              currentEditingCustomerId = null; window._cadCurrentCustId = null; if (window.openCaForCustomer) window.openCaForCustomer(null);
+              updateCustomerIdStatus(`✨ Auto-generated unique ID: ${nextId}`, '#34d399');
+            }
+            return nextId;
+          })
+          .catch(() => {
+            // Lowest unused offline ID generation from local configs
+            const localConfigs = (typeof window.getAllConfigs === 'function') ? window.getAllConfigs() : [];
+            const usedNumbers = new Set();
+            localConfigs.forEach(c => {
+              if (!c || !c.customerId) return;
+              const match = String(c.customerId).match(/(\d+)$/);
+              if (match) {
+                const num = parseInt(match[1], 10);
+                if (!isNaN(num) && num >= 1001) usedNumbers.add(num);
+              }
+            });
+            let candidateNum = 1001;
+            while (usedNumbers.has(candidateNum)) {
+              candidateNum++;
+            }
+            let fallbackId = 'CUST-' + candidateNum;
+            while (localConfigs.some(c => c && (
+              String(c.customerId || '').toLowerCase() === fallbackId.toLowerCase() ||
+              String(c.customerId || '') === String(candidateNum)
+            ))) {
+              candidateNum++;
+              fallbackId = 'CUST-' + candidateNum;
+            }
+            if (setInputValue) {
+              document.getElementById('customer-id').value = fallbackId;
+              currentEditingCustomerId = null; window._cadCurrentCustId = null; if (window.openCaForCustomer) window.openCaForCustomer(null);
+              updateCustomerIdStatus(`✨ Assigned unique ID: ${fallbackId}`, '#34d399');
+            }
+            return fallbackId;
+          });
+      }
+
+      function startNewCustomer(customId = null) {
+        if (customId) {
+          document.getElementById('customer-id').value = customId;
+          currentEditingCustomerId = null; window._cadCurrentCustId = null; if (window.openCaForCustomer) window.openCaForCustomer(null);
+          updateCustomerIdStatus(`✨ Creating new customer: ${customId}`, '#34d399');
+        } else {
+          fetchNextCustomerId(true);
+        }
+        const nameInput = document.getElementById('customer-name');
+        if (nameInput) nameInput.value = '';
+        const phoneInput = document.getElementById('customer-phone');
+        if (phoneInput) phoneInput.value = '';
+        setFieldError('customer-phone', '');
+        clearCountryDropdown();
+        const emailInput = document.getElementById('customer-email');
+        if (emailInput) emailInput.value = '';
+        inputRoomWidth.value = 900;
+        inputRoomHeight.value = 350;
+        inputRoomDepth.value = 200;
+        cupInput.value = 1;
+        state.cupboards = 1;
+        shInput.value = 1;
+        state.shelves = 1;
+        state.doorsOpen = {};
+        setDoorStyle('solid');
+        document.getElementById('generate-alert').style.display = 'none';
+        updateDimensions();
+        renderCupboards();
+        showToast('✨ Ready to configure a new customer!');
+      }
+      window.startNewCustomer = startNewCustomer;
+
+      // When user manually types in the Customer ID input, treat as a new customer if it doesn't match the currently edited one
+      document.getElementById('customer-id').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (!currentEditingCustomerId || val.toLowerCase() !== currentEditingCustomerId.toLowerCase()) {
+          currentEditingCustomerId = null; window._cadCurrentCustId = null; if (window.openCaForCustomer) window.openCaForCustomer(null);
+          updateCustomerIdStatus(`✨ Creating as new customer: ${val || '(Enter ID)'}`, '#93c5fd');
+        }
+        // ── Sync admin banner customer ID if in admin edit mode ──
+        const bannerCustomerEl = document.getElementById('admin-banner-customer');
+        const adminBanner = document.getElementById('admin-edit-banner');
+        if (bannerCustomerEl && adminBanner && adminBanner.style.display !== 'none' && val) {
+          bannerCustomerEl.textContent = val;
+        }
+      });
+
+      // Button: Explicitly generate a different Customer ID
+      const btnGenCustId = document.getElementById('btn-gen-cust-id');
+      if (btnGenCustId) {
+        btnGenCustId.addEventListener('click', () => {
+          fetchNextCustomerId(true).then(id => {
+            showToast(`⚡ Assigned new unique Customer ID: ${id}`);
+          });
+        });
+      }
+
+      document.getElementById('btn-reconfigure').addEventListener('click', () => {
+        if (confirm('Are you sure you want to start a new configuration? All unsaved progress will be lost.')) {
+          startNewCustomer();
+        }
+      });
+
+      const savedConfigsList = document.getElementById('saved-configs-list');
+      const savedConfigsContainer = document.getElementById('saved-configs-container');
+
+      function renderSavedConfigCards(configs) {
+        if (!savedConfigsContainer || !savedConfigsList) return;
+        if (configs.length === 0) {
+          savedConfigsContainer.style.display = 'none';
+          return;
+        }
+        configs.sort((a,b) => (a.customerId || '').localeCompare(b.customerId || ''));
+        savedConfigsContainer.style.display = 'flex';
+        savedConfigsList.innerHTML = configs.map(c => `
+          <div class="saved-config-card" style="background: rgba(10,14,25,0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); padding: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+            <div style="font-weight: 700; color: #fff; margin-bottom: 2px; font-size: 0.9rem;">Customer: ${c.customerId}</div>
+            ${c.name ? `<div style="font-size: 0.82rem; font-weight: 600; color: #e2e8f0; margin-bottom: 2px;">👤 ${c.name}</div>` : ''}
+            <div style="font-size: 0.76rem; color: ${c.countryCode ? 'var(--gold-400)' : 'var(--text-muted)'}; margin-bottom: 2px; font-family: monospace;">📞 ${formatCustomerPhone(c)}</div>
+            ${c.email ? `<div style="font-size: 0.76rem; color: #93c5fd; margin-bottom: 4px; font-family: monospace;">✉️ ${c.email}</div>` : ''}
+            <div style="font-size: 0.75rem; color: var(--text-sub); margin-bottom: 10px;">
+              Room: ${c.roomWidth || 0}mm × ${c.roomHeight || 0}mm × ${c.roomDepth || 0}mm <br>
+              Cupboards: ${c.cupboards} | Shelves/Unit: ${c.shelves} <br>
+              Door: ${c.doorStyle}
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="action-btn" onclick="window.editConfig('${c.customerId}')" style="flex: 1;">✏️ Edit</button>
+              <button type="button" class="action-btn" onclick="window.deleteConfig('${c.customerId}')" style="flex: 1; background: rgba(220, 38, 38, 0.15); color: #fca5a5; border-color: rgba(220, 38, 38, 0.3);">🗑️ Delete</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function loadSavedConfigs() {
+        fetch(API_BASE + '/customers')
+          .then(async res => {
+            const result = await res.json();
+            if (!res.ok || !result.success) {
+              if (result && (result.error === 'DATA_FILE_MISSING' || res.status === 503)) {
+                showToast(`⚠️ Missing database: ${result.path || 'ex 2/data/library-customers.json'}`);
+              }
+              return;
+            }
+            renderSavedConfigCards(result.data || []);
+          })
+          .catch(() => {
+            // Fallback to localStorage configs if server is not running
+            let configs = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const key = localStorage.key(i);
+              if (key && key.startsWith('library_project_')) {
+                try { configs.push(JSON.parse(localStorage.getItem(key))); } catch(e) {}
+              }
+            }
+            renderSavedConfigCards(configs);
+          });
+      }
+
+      window.editConfig = function(custId) {
+        fetch(API_BASE + '/customers/' + encodeURIComponent(custId))
+          .then(res => res.json())
+          .then(result => {
+            if (result.success && result.data) {
+              applyConfigToUI(result.data);
+            }
+          })
+          .catch(() => {
+            // Fallback to localStorage
+            const data = localStorage.getItem('library_project_' + custId);
+            if (data) {
+              try { applyConfigToUI(JSON.parse(data)); } catch(e) {}
+            }
+          });
+      };
+
+      function applyConfigToUI(c) {
+        if (!c) return;
+        const cid = (c.customerId || c.customer_id || c.id || c.CustomerId || '').toString().trim();
+        currentEditingCustomerId = cid;
+        document.getElementById('customer-id').value = cid;
+        const custName = c.name || c.customerName || '';
+        const custPhone = c.phone || c.phoneNumber || '';
+        const custEmail = c.email || c.customerEmail || '';
+        const nameInput = document.getElementById('customer-name');
+        if (nameInput) nameInput.value = custName;
+        setCustomerPhoneFromRecord(c);
+        const emailInput = document.getElementById('customer-email');
+        if (emailInput) emailInput.value = custEmail;
+        loadCustomerActivity(cid);
+        // Notify Customer Activity modal about the active customer (without opening it)
+        window._cadCurrentCustId = cid || null;
+        if (window.openCaForCustomer) window.openCaForCustomer(cid);
+        if (window.logClientActivity) {
+          window.logClientActivity('CUSTOMER_OPEN', `Customer ${cid} opened design in configurator`, cid, custName);
+        }
+        updateCustomerIdStatus(`✏️ Editing customer: ${cid}${custName ? ' (' + custName + ')' : ''}`, '#60a5fa');
+        // ── Sync admin banner when a different customer is loaded (e.g. via Import) ──
+        const bannerCustomerEl = document.getElementById('admin-banner-customer');
+        const bannerLabelEl = document.getElementById('admin-banner-label');
+        if (bannerCustomerEl && document.getElementById('admin-edit-banner') && document.getElementById('admin-edit-banner').style.display !== 'none') {
+          bannerCustomerEl.textContent = cid;
+          if (bannerLabelEl) bannerLabelEl.textContent = 'Editing design for ' + (custName || cid);
+        }
+        
+        const rw = Number(c.roomWidth || c.room_width || c.width || c.Width) || 900;
+        const rh = Number(c.roomHeight || c.room_height || c.height || c.Height) || 350;
+        const rd = Number(c.roomDepth || c.room_depth || c.depth || c.Depth) || 200;
+        const cups = Math.max(1, Number(c.cupboards || c.cupboardCount || c.units) || 1);
+        const shs = Math.max(1, Math.min(10, Number(c.shelves || c.shelfCount || c.shelvesPerUnit) || 1));
+        const dStyle = ['open', 'solid', 'sliding', 'toplift'].includes(String(c.doorStyle || c.door_style || c.door).toLowerCase())
+          ? String(c.doorStyle || c.door_style || c.door).toLowerCase()
+          : 'solid';
+
+        inputRoomWidth.value = rw;
+        inputRoomHeight.value = rh;
+        inputRoomDepth.value = rd;
+        state.cupboards = cups;
+        cupInput.value = cups;
+        state.shelves = shs;
+        shInput.value = shs;
+        state.doorsOpen = c.doorsOpen || {};
+        state.batchMode = 'all-closed';
+        setDoorStyle(dStyle, true);
+        updateDimensions();
+        const panel = document.querySelector('.panel');
+        if (panel) panel.scrollTop = 0;
+        showToast('✏️ Loaded customer ' + cid);
+      }
+      window.applyConfigToUI = applyConfigToUI;
+
+      // Unified Customer Import Function
+      async function processCustomerImport(jsonData, sourceLabel = 'Configurator') {
+        let list = null;
+        if (Array.isArray(jsonData)) {
+          list = jsonData;
+        } else if (jsonData && Array.isArray(jsonData.customers)) {
+          list = jsonData.customers;
+        } else if (jsonData && typeof jsonData === 'object') {
+          list = [jsonData];
+        }
+
+        if (!list || list.length === 0) {
+          alert('Invalid customer JSON format. Please provide a valid customer object or array of customers.');
+          return;
+        }
+
+        // Normalize customer objects
+        const normalized = list.map((item, idx) => {
+          const cid = String(item.customerId || item.customer_id || item.id || item.CustomerId || '').trim();
+          const cname = String(item.name || item.customerName || item.customer_name || '').trim();
+          const cphone = String(item.phoneNumber || item.phone || item.phone_number || item.mobile || '').trim();
+          const cemail = String(item.email || item.customerEmail || item.customer_email || '').trim();
+          const phoneCountry = item.country || item.countryIso || '';
+          const phoneCountryCode = String(item.countryCode || '').trim();
+          return {
+            customerId: cid,
+            name: cname,
+            country: phoneCountry,
+            countryCode: phoneCountryCode,
+            phone: cphone,
+            phoneNumber: cphone,
+            fullPhone: phoneCountryCode && /^[0-9]{10}$/.test(cphone) ? `${phoneCountryCode} ${cphone}` : '',
+            email: cemail,
+            roomWidth: Number(item.roomWidth || item.room_width || item.width || item.Width) || 900,
+            roomHeight: Number(item.roomHeight || item.room_height || item.height || item.Height) || 350,
+            roomDepth: Number(item.roomDepth || item.room_depth || item.depth || item.Depth) || 200,
+            cupboards: Math.max(1, Number(item.cupboards || item.cupboardCount || item.units) || 1),
+            shelves: Math.max(1, Math.min(10, Number(item.shelves || item.shelfCount || item.shelvesPerUnit) || 1)),
+            doorStyle: ['open', 'solid', 'sliding', 'toplift'].includes(String(item.doorStyle || item.door_style || item.door).toLowerCase())
+              ? String(item.doorStyle || item.door_style || item.door).toLowerCase()
+              : 'solid',
+            doorsOpen: item.doorsOpen || {},
+            createdAt: item.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+        });
+
+        try {
+          // Step 1: Fetch current customers from server to check duplicates
+          let existingList = [];
+          try {
+            const existingRes = await fetch(API_BASE + '/customers');
+            const existingResult = await existingRes.json();
+            existingList = existingResult.data || [];
+          } catch (e) {
+            existingList = (typeof window.getAllConfigs === 'function') ? window.getAllConfigs() : [];
+          }
+
+          const existingMap = new Map(existingList.map(c => [(c.customerId || '').toLowerCase(), c.customerId]));
+          const duplicateIds = normalized
+            .map(c => c.customerId)
+            .filter(cid => cid && existingMap.has(cid.toLowerCase()));
+
+          let assignNew = false;
+          if (duplicateIds.length > 0) {
+            const dupNames = duplicateIds.slice(0, 3).join(', ') + (duplicateIds.length > 3 ? '...' : '');
+            assignNew = confirm(
+              `Customer ID "${dupNames}" already exists in library-customers.json.\n\n` +
+              `• Click [OK] to create as a NEW customer with a new unique Customer ID.\n` +
+              `• Click [Cancel] to update/overwrite the existing record.`
+            );
+          }
+
+          // Step 2: Upload to server to persist in library-customers.json file
+          let savedList = normalized;
+          try {
+            const importRes = await fetch(API_BASE + '/customers/import', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                customers: normalized,
+                assignNewIfDuplicate: assignNew,
+                overwrite: !assignNew
+              })
+            });
+
+            const result = await importRes.json();
+            if (importRes.ok && result.success && result.data) {
+              savedList = result.data;
+            }
+          } catch (serverErr) {
+            console.warn('Server offline during import, saved to browser localStorage:', serverErr);
+          }
+
+          // Step 3: Sync to localStorage
+          savedList.forEach(c => {
+            if (c.customerId) localStorage.setItem('library_project_' + c.customerId, JSON.stringify(c));
+          });
+
+          // Step 4: Load last customer into configurator
+          const targetCustomer = savedList[savedList.length - 1] || savedList[0];
+          if (targetCustomer) {
+            applyConfigToUI(targetCustomer);
+          }
+
+          // Step 5: Update UI lists
+          loadSavedConfigs();
+          window.dispatchEvent(new CustomEvent('configs-changed'));
+
+          const msg = savedList.length === 1
+            ? `✅ Customer "${targetCustomer.customerId}" saved to library-customers.json & loaded!`
+            : `✅ ${savedList.length} customers saved to library-customers.json! Loaded "${targetCustomer.customerId}".`;
+          showToast(msg, 5000);
+
+        } catch (err) {
+          alert('Import Error: ' + err.message);
+          console.error('Customer Import Error:', err);
+        }
+      }
+      window.processCustomerImport = processCustomerImport;
+
+      // Sidebar Customer Import & Export event handlers
+      const btnSidebarImport = document.getElementById('btn-import-customer-sidebar');
+      const sidebarImportFile = document.getElementById('sidebar-import-file');
+      if (btnSidebarImport && sidebarImportFile) {
+        btnSidebarImport.addEventListener('click', () => {
+          sidebarImportFile.click();
+        });
+        sidebarImportFile.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            let rawData;
+            try {
+              rawData = JSON.parse(ev.target.result);
+            } catch (err) {
+              alert('Error reading JSON file: ' + err.message);
+              return;
+            }
+            await processCustomerImport(rawData, 'Sidebar');
+          };
+          reader.readAsText(file);
+          sidebarImportFile.value = '';
+        });
+      }
+
+      // Sidebar Customer Export current configuration
+      const btnExportCurrent = document.getElementById('btn-export-current-customer');
+      if (btnExportCurrent) {
+        btnExportCurrent.addEventListener('click', () => {
+          const custId = document.getElementById('customer-id').value.trim() || 'customer';
+          const custName = (document.getElementById('customer-name')?.value || '').trim();
+          const phoneData = getCustomerPhoneData();
+          const custPhone = phoneData.phone;
+          const custEmail = (document.getElementById('customer-email')?.value || '').trim();
+          const rw = parseFloat(inputRoomWidth.value) || 900;
+          const rh = parseFloat(inputRoomHeight.value) || 350;
+          const rd = parseFloat(inputRoomDepth.value) || 200;
+          const customerConfig = {
+            customerId: custId,
+            name: custName,
+            country: phoneData.country,
+            countryCode: phoneData.countryCode,
+            phone: custPhone,
+            phoneNumber: custPhone,
+            fullPhone: phoneData.fullPhone,
+            email: custEmail,
+            roomWidth: rw,
+            roomHeight: rh,
+            roomDepth: rd,
+            cupboards: state.cupboards,
+            shelves: state.shelves,
+            doorStyle: state.doorStyle,
+            doorsOpen: state.doorsOpen,
+            exportedAt: new Date().toISOString()
+          };
+          const blob = new Blob([JSON.stringify(customerConfig, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${custId}_config.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(`📥 Exported customer "${custId}" configuration!`);
+        });
+      }
+
+      window.deleteConfig = function(custId) {
+        if (confirm(`Are you sure you want to delete the configuration for Customer ID: ${custId}?`)) {
+          fetch(API_BASE + '/customers/' + encodeURIComponent(custId), { method: 'DELETE' })
+            .then(res => res.json())
+            .then(result => {
+              if (!result.success) throw new Error(result.message || 'Failed to delete customer.');
+              localStorage.removeItem('library_project_' + custId);
+              loadCustomerActivity(custId);
+              loadSavedConfigs();
+              window.dispatchEvent(new CustomEvent('configs-changed'));
+              if (currentEditingCustomerId === custId) {
+                fetchNextCustomerId(true);
+              }
+            })
+            .catch(error => {
+              showToast('⚠️ ' + (error.message || 'Failed to delete customer.'));
+            });
+        }
+      };
+
+      document.getElementById('btn-save').addEventListener('click', () => {
+        const custId = (document.getElementById('customer-id')?.value || '').trim();
+        const custName = (document.getElementById('customer-name')?.value || '').trim();
+        const phoneData = getCustomerPhoneData();
+        const custPhone = phoneData.phone;
+        const custEmail = (document.getElementById('customer-email')?.value || '').trim();
+        const rw = parseFloat(inputRoomWidth.value);
+        const rh = parseFloat(inputRoomHeight.value);
+        const rd = parseFloat(inputRoomDepth.value);
+        
+        // Comprehensive BVA validation
+        const idOk = validateCustomerField('customer-id');
+        const emailOk = validateCustomerField('customer-email');
+        const phoneOk = validateCustomerField('customer-phone');
+        const nameOk = validateCustomerField('customer-name');
+        const wOk = validateDimension('width',  rw);
+        const hOk = validateDimension('height', rh);
+        const dOk = validateDimension('depth',  rd);
+        const cOk = validateCupboards(state.cupboards);
+        const sOk = validateShelves(state.shelves);
+
+        if (!idOk) {
+          document.getElementById('customer-id')?.focus();
+          showToast('⚠️ Please enter a Customer ID.');
+          return;
+        }
+        if (!nameOk || !emailOk || !phoneOk) {
+          document.getElementById(!nameOk ? 'customer-name' : (!phoneOk ? 'customer-phone' : 'customer-email'))?.focus();
+          showToast('⚠️ Please resolve phone number and email validation errors before saving.');
+          return;
+        }
+        if (isNaN(rw) || rw <= 0 || isNaN(rh) || rh <= 0 || isNaN(rd) || rd <= 0) {
+          showToast('⚠️ Please enter valid positive room dimensions.');
+          return;
+        }
+        if (state.cupboards < 1) {
+          showToast('⚠️ Cupboard units must be at least 1.');
+          return;
+        }
+        if (state.shelves < 1 || state.shelves > 10) {
+          showToast('⚠️ Shelves per unit must be between 1 and 10.');
+          return;
+        }
+
+        const isEditingCurrent = (currentEditingCustomerId && currentEditingCustomerId.toLowerCase() === custId.toLowerCase());
+
+        const projectData = {
+          customerId: custId,
+          name: custName,
+          country: phoneData.country,
+          countryCode: phoneData.countryCode,
+          phone: custPhone,
+          phoneNumber: custPhone,
+          fullPhone: phoneData.fullPhone,
+          email: custEmail,
+          roomWidth: rw,
+          roomHeight: rh,
+          roomDepth: rd,
+          cupboards: state.cupboards,
+          shelves: state.shelves,
+          doorStyle: state.doorStyle,
+          doorsOpen: state.doorsOpen,
+        };
+        
+        // Save to Express server (or fallback to localStorage)
+        const saveUrl = isEditingCurrent
+          ? API_BASE + '/customers/' + encodeURIComponent(custId)
+          : API_BASE + '/customers';
+        fetch(saveUrl, {
+          method: isEditingCurrent ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(projectData)
+        })
+          .then(res => res.json())
+          .then(result => {
+            if (result.success) {
+              // Also save to localStorage as backup
+              localStorage.setItem('library_project_' + custId, JSON.stringify(result.data || projectData));
+              currentEditingCustomerId = custId;
+              loadCustomerActivity(custId);
+              updateCustomerIdStatus(`✅ Saved customer: ${custId}`, '#34d399');
+              loadSavedConfigs();
+              window.dispatchEvent(new CustomEvent('configs-changed'));
+              const isUpdate = isEditingCurrent || Boolean(result.updateCount);
+              const alertMsg = isUpdate
+                ? (result.message || 'Thank you! Customer details updated successfully.')
+                : ('💾 Configuration saved for Customer ' + custId);
+              if (isUpdate) {
+                alert(alertMsg);
+              }
+              showToast(alertMsg);
+            } else if (result.duplicate) {
+              // Enforce unique Customer ID!
+              updateCustomerIdStatus(`⚠️ "${custId}" already exists! Switch to ${result.suggestedId}`, '#f87171');
+              if (confirm(`Customer ID "${custId}" already exists!\nEach customer must have a different Customer ID.\n\nWould you like to auto-assign the next unique ID "${result.suggestedId}"?`)) {
+                document.getElementById('customer-id').value = result.suggestedId;
+                currentEditingCustomerId = null; window._cadCurrentCustId = null; if (window.openCaForCustomer) window.openCaForCustomer(null);
+                updateCustomerIdStatus(`✨ Switched to unique ID: ${result.suggestedId}`, '#34d399');
+                // Trigger save with the new unique customer id
+                document.getElementById('btn-save').click();
+              }
+            } else {
+              alert('Server Error: ' + (result.message || 'Failed to save.'));
+            }
+          })
+          .catch(() => {
+            // Fallback: save to localStorage only
+            localStorage.setItem('library_project_' + custId, JSON.stringify(projectData));
+            currentEditingCustomerId = custId;
+            loadSavedConfigs();
+            showToast('💾 Saved locally (server offline)');
+          });
+      });
+
+      // Toast notification system
+      function showToast(message, duration = 3000) {
+        let toast = document.getElementById('save-toast');
+        if (!toast) {
+          toast = document.createElement('div');
+          toast.id = 'save-toast';
+          toast.style.cssText = 'position:fixed;bottom:28px;right:28px;z-index:9999;padding:12px 20px;background:rgba(16,23,39,0.97);border:1px solid rgba(250,204,21,0.5);border-radius:10px;color:#fff;font-size:0.88rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.6);opacity:0;transform:translateY(16px);transition:opacity 0.3s ease,transform 0.3s ease;pointer-events:none;';
+          document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(16px)';
+        }, duration);
+      }
+
+      // Listen for changes from Customer Management modal
+      window.addEventListener('configs-changed', loadSavedConfigs);
+
+      window.addEventListener('resize', () => {
+        if (state.doorStyle === 'sliding') updateSlidingPhysics();
+        updateLayout();
+      });
+      renderCupboards();
+      updateDimensions();
+      loadSavedConfigs();
+
+      // Check URL parameters for Admin Edit Mode
+      const initialParams = new URLSearchParams(window.location.search);
+      const adminCustomerId = initialParams.get('adminEdit') || initialParams.get('adminEditCustomerId');
+      const customerPageId = initialParams.get('customerId');
+
+      // Ensure customer ID is populated with a unique ID on initial load only if NOT editing an existing admin record
+      if (customerPageId && !adminCustomerId) {
+        document.getElementById('customer-id').value = customerPageId;
+        loadCustomerActivity(customerPageId);
+      } else if (!adminCustomerId) {
+        fetchNextCustomerId(true);
+        loadCustomerActivity();
+      }
+
+      // ── Admin Edit Mode: detect ?adminEdit=CUST-XXXX in URL ──────────────
+      (function initAdminEditMode() {
+        if (!adminCustomerId) return;
+
+        const banner = document.getElementById('admin-edit-banner');
+        const mainApp = document.getElementById('main-app');
+        if (banner) {
+          banner.style.display = 'flex';
+          // Push main content down so banner doesn't overlap
+          if (mainApp) mainApp.style.paddingTop = '52px';
+        }
+        document.getElementById('admin-banner-customer').textContent = adminCustomerId;
+
+        function handleCustomerLoaded(customerData) {
+          applyConfigToUI(customerData);
+          currentEditingCustomerId = customerData.customerId || adminCustomerId;
+          document.getElementById('admin-banner-label').textContent = 'Editing design for ' + (customerData.name || adminCustomerId);
+          document.getElementById('admin-banner-customer').textContent = customerData.customerId || adminCustomerId;
+          const cidInput = document.getElementById('customer-id');
+          if (cidInput) {
+            cidInput.value = customerData.customerId || adminCustomerId;
+            cidInput.readOnly = true;
+            cidInput.style.opacity = '0.65';
+            cidInput.title = 'Customer ID is locked in Admin Edit Mode';
+          }
+          showToast('🛡️ Admin Edit Mode — loaded ' + adminCustomerId);
+        }
+
+        // Load the customer record: try admin API first, then customer API
+        fetch('/api/admin/records/' + encodeURIComponent(adminCustomerId), { credentials: 'same-origin' })
+          .then(function(res) { return res.json(); })
+          .then(function(result) {
+            if (result.success && result.data) {
+              handleCustomerLoaded(result.data);
+            } else {
+              throw new Error('Admin endpoint returned unsuccessful');
+            }
+          })
+          .catch(function() {
+            // Fallback to customer API
+            fetch('/api/customers/' + encodeURIComponent(adminCustomerId))
+              .then(function(res) { return res.json(); })
+              .then(function(result) {
+                if (result.success && result.data) {
+                  handleCustomerLoaded(result.data);
+                } else {
+                  document.getElementById('admin-banner-label').textContent = '⚠️ Customer not found or session expired';
+                  showToast('⚠️ Could not load customer ' + adminCustomerId);
+                }
+              })
+              .catch(function() {
+                document.getElementById('admin-banner-label').textContent = '⚠️ Could not load customer';
+              });
+          });
+
+        // Common Save Function for Admin Mode
+        async function saveAdminDesign(returnToDashboard) {
+          const custId = (document.getElementById('customer-id')?.value || adminCustomerId || '').trim();
+          if (!custId) { showToast('⚠️ No customer ID'); return; }
+
+          const saveBtn = document.getElementById('admin-banner-save');
+          const quickBtn = document.getElementById('admin-banner-quick-save');
+          if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '⏳ Saving…'; }
+          if (quickBtn) quickBtn.disabled = true;
+
+          const phoneData = getCustomerPhoneData();
+          const custName = (document.getElementById('customer-name')?.value || '').trim();
+          const custEmail = (document.getElementById('customer-email')?.value || '').trim();
+          const custPhone = phoneData.digits || (document.getElementById('customer-phone')?.value || '').trim();
+
+          const rw = parseFloat(document.getElementById('input-room-width').value) || 900;
+          const rh = parseFloat(document.getElementById('input-room-height').value) || 350;
+          const rd = parseFloat(document.getElementById('input-room-depth').value) || 200;
+
+          const fullPayload = {
+            customerId: custId,
+            name: custName,
+            country: phoneData.country,
+            countryCode: phoneData.countryCode,
+            phone: custPhone,
+            phoneNumber: custPhone,
+            fullPhone: phoneData.fullPhone,
+            email: custEmail,
+            roomWidth: rw,
+            roomHeight: rh,
+            roomDepth: rd,
+            cupboards: state.cupboards,
+            shelves: state.shelves,
+            doorStyle: state.doorStyle,
+            doorsOpen: state.doorsOpen
+          };
+
+          const designPayload = {
+            design: {
+              roomWidth: rw,
+              roomHeight: rh,
+              roomDepth: rd,
+              cupboards: state.cupboards,
+              shelves: state.shelves,
+              doorStyle: state.doorStyle,
+              doorsOpen: state.doorsOpen
+            }
+          };
+
+          let savedOk = false;
+          let savedData = null;
+
+          // 1. Try PUT /api/admin/records/:id
+          try {
+            const res = await fetch('/api/admin/records/' + encodeURIComponent(custId), {
+              method: 'PUT',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(fullPayload)
+            });
+            const data = await res.json();
+            if (data.success) {
+              savedOk = true;
+              savedData = data.data;
+            }
+          } catch (e) {}
+
+          // 2. Try PATCH /api/admin/records/:id/alter if PUT was rejected
+          if (!savedOk) {
+            try {
+              const res = await fetch('/api/admin/records/' + encodeURIComponent(custId) + '/alter', {
+                method: 'PATCH',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(designPayload)
+              });
+              const data = await res.json();
+              if (data.success) {
+                savedOk = true;
+                savedData = data.data;
+              }
+            } catch (e) {}
+          }
+
+          // 3. Try PUT /api/customers/:id
+          if (!savedOk) {
+            try {
+              const res = await fetch('/api/customers/' + encodeURIComponent(custId), {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(fullPayload)
+              });
+              const data = await res.json();
+              if (data.success) {
+                savedOk = true;
+                savedData = data.data;
+              }
+            } catch (e) {}
+          }
+
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '💾 Save & Return to Dashboard'; }
+          if (quickBtn) quickBtn.disabled = false;
+
+          if (savedOk) {
+            localStorage.setItem('library_project_' + custId, JSON.stringify(savedData || fullPayload));
+            currentEditingCustomerId = custId;
+            showToast('✅ Customer design saved successfully!');
+            if (returnToDashboard) {
+              setTimeout(function() { window.location.assign('/admin/dashboard'); }, 1000);
+            }
+          } else {
+            showToast('⚠️ Could not save design. Please check connection.');
+          }
+        }
+
+        // Save & Return to Admin button
+        document.getElementById('admin-banner-save')?.addEventListener('click', function() {
+          saveAdminDesign(true);
+        });
+
+        // Quick Save button (stays in designer)
+        document.getElementById('admin-banner-quick-save')?.addEventListener('click', function() {
+          saveAdminDesign(false);
+        });
+
+        // Back without saving
+        document.getElementById('admin-banner-discard')?.addEventListener('click', function() {
+          if (confirm('Return to admin dashboard? Unsaved changes will be discarded.')) {
+            window.location.assign('/admin/dashboard');
+          }
+        });
+      })();
+      // ────────────────────────────────────────────────────────────────────
+    })();
+  </script>
+
+  <!-- Customer Management Modal -->
+  <div class="cm-overlay" id="cm-overlay">
+    <div class="cm-modal">
+      <div class="cm-header">
+        <div class="cm-header-title">
+          <span class="cm-icon">👥</span>
+          Customer Data Manager
+        </div>
+        <button type="button" class="cm-close-btn" id="cm-close-btn">✕</button>
+      </div>
+      <div class="cm-toolbar">
+        <div class="cm-search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="cm-search-input" id="cm-search" placeholder="Search by ID, name, phone, or email…">
+        </div>
+        <button type="button" class="cm-toolbar-btn cm-btn-new-cust" id="cm-btn-new-cust" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);">➕ New Customer</button>
+        <a href="/admin/dashboard" class="cm-toolbar-btn" style="background: rgba(234, 179, 8, 0.18); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.4); text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" title="Open LIBRIX Admin Control">🛡️ Admin Portal</a>
+        <button type="button" class="cm-toolbar-btn cm-btn-export" id="cm-btn-export">📥 Export JSON</button>
+        <button type="button" class="cm-toolbar-btn cm-btn-import" id="cm-btn-import">📤 Import JSON</button>
+        <button type="button" class="cm-toolbar-btn cm-btn-delete-all" id="cm-btn-delete-all">🗑️ Delete All</button>
+        <input type="file" id="cm-import-file" accept=".json">
+      </div>
+      <div class="cm-body" id="cm-body">
+        <!-- Table or empty state rendered here -->
+      </div>
+      <div class="cm-footer">
+        <div class="cm-footer-stat"><span class="cm-footer-dot"></span> <span id="cm-footer-text">0 customers</span></div>
+        <div>Data stored in browser localStorage</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======== Customer Management Module ========
+    (function() {
+      const overlay = document.getElementById('cm-overlay');
+      const body = document.getElementById('cm-body');
+      const searchInput = document.getElementById('cm-search');
+      const countBadge = document.getElementById('cm-count-badge');
+      const footerText = document.getElementById('cm-footer-text');
+      const importFileInput = document.getElementById('cm-import-file');
+
+      // Retrieve all configs — tries server first, falls back to localStorage
+      let _cachedConfigs = [];
+
+      function getAllConfigsFromLS() {
+        const configs = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith('library_project_')) {
+            try { configs.push(JSON.parse(localStorage.getItem(key))); } catch(e) {}
+          }
+        }
+        configs.sort((a, b) => (a.customerId || '').localeCompare(b.customerId || ''));
+        return configs;
+      }
+
+      function getAllConfigs() {
+        return _cachedConfigs.length > 0 ? _cachedConfigs : getAllConfigsFromLS();
+      }
+      // Expose globally so the main configurator script can access it
+      window.getAllConfigs = getAllConfigs;
+
+      function refreshConfigs(callback) {
+        fetch(API_BASE + '/customers')
+          .then(res => res.json())
+          .then(result => {
+            _cachedConfigs = (result.data || []).sort((a, b) => (a.customerId || '').localeCompare(b.customerId || ''));
+            if (callback) callback(_cachedConfigs);
+          })
+          .catch(() => {
+            _cachedConfigs = getAllConfigsFromLS();
+            if (callback) callback(_cachedConfigs);
+          });
+      }
+
+      // Update the badge count in the header
+      function updateBadge() {
+        const count = getAllConfigs().length;
+        countBadge.textContent = count;
+      }
+
+      // Render the customer table
+      function renderTable(filter = '') {
+        refreshConfigs((allConfigs) => {
+          let configs = allConfigs;
+          if (filter) {
+            const q = filter.toLowerCase();
+            configs = configs.filter(c => 
+              (c.customerId || '').toLowerCase().includes(q) ||
+              (c.name || c.customerName || '').toLowerCase().includes(q) ||
+              formatCustomerPhone(c).toLowerCase().includes(q) ||
+              (c.email || c.customerEmail || '').toLowerCase().includes(q)
+            );
+          }
+
+          footerText.textContent = `${configs.length} customer${configs.length !== 1 ? 's' : ''}`;
+          updateBadge();
+
+          if (configs.length === 0) {
+            body.innerHTML = `
+              <div class="cm-empty">
+                <div class="cm-empty-icon">📭</div>
+                <div class="cm-empty-text">${filter ? 'No customers match your search' : 'No saved customers yet'}</div>
+                <div class="cm-empty-sub">${filter ? 'Try a different keyword' : 'Save a configuration to see it here'}</div>
+              </div>`;
+            return;
+          }
+
+        const doorLabels = { open: 'Open', solid: 'Solid', sliding: 'Sliding', toplift: 'Top Lift' };
+
+        body.innerHTML = `
+          <table class="cm-table">
+            <thead>
+              <tr>
+                <th>Customer ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Dimensions (W×H×D)</th>
+                <th>Cupboards</th>
+                <th>Shelves</th>
+                <th>Door Style</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${configs.map(c => `
+                <tr data-cid="${c.customerId}">
+                  <td class="td-id">${c.customerId}</td>
+                  <td class="td-name">${c.name || c.customerName || '—'}</td>
+                  <td class="td-phone">${formatCustomerPhone(c)}</td>
+                  <td class="td-email">${c.email || c.customerEmail || '—'}</td>
+                  <td class="td-dims">${c.roomWidth || 0}×${c.roomHeight || 0}×${c.roomDepth || 0} mm</td>
+                  <td>${c.cupboards}</td>
+                  <td>${c.shelves}</td>
+                  <td><span class="td-door-badge">${doorLabels[c.doorStyle] || c.doorStyle}</span></td>
+                  <td class="td-actions">
+                    <button type="button" class="cm-row-btn cm-row-btn-edit" data-edit="${c.customerId}">✏️ Edit</button>
+                    <button type="button" class="cm-row-btn cm-row-btn-delete" data-del="${c.customerId}">🗑️ Delete</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+
+        // Attach row button listeners
+        body.querySelectorAll('[data-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const custId = btn.getAttribute('data-edit');
+            // Use the global editConfig function already defined in the main script
+            if (window.editConfig) window.editConfig(custId);
+            closeModal();
+          });
+        });
+
+        body.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const custId = btn.getAttribute('data-del');
+            if (confirm(`Delete customer "${custId}"? This cannot be undone.`)) {
+              fetch(API_BASE + '/customers/' + encodeURIComponent(custId), { method: 'DELETE' })
+                .then(res => res.json())
+                .then(result => {
+                  if (!result.success) throw new Error(result.message || 'Failed to delete customer.');
+                  localStorage.removeItem('library_project_' + custId);
+                  if (window.loadCustomerActivity) window.loadCustomerActivity(custId);
+                  renderTable(searchInput.value.trim());
+                  window.dispatchEvent(new CustomEvent('configs-changed'));
+                  showCMToast('🗑️ Customer deleted');
+                })
+                .catch(error => {
+                  showCMToast('⚠️ ' + (error.message || 'Failed to delete customer'));
+                });
+            }
+          });
+        });
+        });
+      }
+
+      // Open / Close
+      function openModal() {
+        renderTable();
+        searchInput.value = '';
+        overlay.classList.add('visible');
+      }
+      function closeModal() {
+        overlay.classList.remove('visible');
+      }
+
+      document.getElementById('btn-open-cm').addEventListener('click', openModal);
+      document.getElementById('cm-close-btn').addEventListener('click', closeModal);
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('visible')) closeModal(); });
+
+      // Live search
+      searchInput.addEventListener('input', () => {
+        renderTable(searchInput.value.trim());
+      });
+
+      // Export JSON — fetch fresh from server
+      document.getElementById('cm-btn-export').addEventListener('click', () => {
+        refreshConfigs((configs) => {
+          if (configs.length === 0) {
+            alert('No customer data to export.');
+            return;
+          }
+          const json = JSON.stringify(configs, null, 2);
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `customer_data_${new Date().toISOString().slice(0,10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showCMToast('📥 JSON exported successfully!');
+        });
+      });
+
+      // Import JSON
+      document.getElementById('cm-btn-import').addEventListener('click', () => {
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async function(ev) {
+          let rawData;
+          try {
+            rawData = JSON.parse(ev.target.result);
+          } catch(err) {
+            alert('Error reading JSON file: ' + err.message);
+            return;
+          }
+          if (window.processCustomerImport) {
+            await window.processCustomerImport(rawData, 'Customer Manager');
+            renderTable(searchInput.value.trim());
+            showCMToast('📤 Customer data imported and loaded into configurator!');
+          }
+        };
+        reader.readAsText(file);
+        importFileInput.value = '';
+      });
+
+      // Delete All — via server API
+      document.getElementById('cm-btn-delete-all').addEventListener('click', () => {
+        refreshConfigs((configs) => {
+          if (configs.length === 0) {
+            alert('No customer data to delete.');
+            return;
+          }
+          if (confirm(`Are you sure you want to delete ALL ${configs.length} customer record${configs.length !== 1 ? 's' : ''}? This cannot be undone.`)) {
+            fetch(API_BASE + '/customers', { method: 'DELETE' })
+              .then(res => res.json())
+              .then(() => {
+                configs.forEach(c => localStorage.removeItem('library_project_' + c.customerId));
+                _cachedConfigs = [];
+                renderTable();
+                window.dispatchEvent(new CustomEvent('configs-changed'));
+                showCMToast('🗑️ All customer data deleted');
+              })
+              .catch(() => {
+                configs.forEach(c => localStorage.removeItem('library_project_' + c.customerId));
+                renderTable();
+                window.dispatchEvent(new CustomEvent('configs-changed'));
+                showCMToast('🗑️ All customer data deleted locally');
+              });
+          }
+        });
+      });
+
+      // Toast for this module
+      function showCMToast(message) {
+        let toast = document.getElementById('cm-toast');
+        if (!toast) {
+          toast = document.createElement('div');
+          toast.id = 'cm-toast';
+          toast.style.cssText = 'position:fixed;bottom:28px;left:28px;z-index:99999;padding:12px 20px;background:rgba(16,23,39,0.97);border:1px solid rgba(139,92,246,0.5);border-radius:10px;color:#fff;font-size:0.88rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.6);opacity:0;transform:translateY(16px);transition:opacity 0.3s ease,transform 0.3s ease;pointer-events:none;';
+          document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(16px)';
+        }, 3000);
+      }
+
+      // Listen for config changes from the main script (save/delete/import)
+      window.addEventListener('configs-changed', () => {
+        refreshConfigs((all) => {
+          updateBadge();
+          if (overlay.classList.contains('visible')) {
+            renderTable(searchInput.value.trim());
+          }
+        });
+      });
+
+      // Toolbar: ➕ New Customer button inside Modal
+      const btnNewCustModal = document.getElementById('cm-btn-new-cust');
+      if (btnNewCustModal) {
+        btnNewCustModal.addEventListener('click', () => {
+          closeModal();
+          if (window.startNewCustomer) {
+            window.startNewCustomer();
+          }
+        });
+      }
+
+      // Initial refresh and badge update from server
+      refreshConfigs(updateBadge);
+
+      // Also patch the main save button to update badge + modal if open
+      const origSaveBtn = document.getElementById('btn-save');
+      origSaveBtn.addEventListener('click', () => {
+        setTimeout(() => {
+          updateBadge();
+          if (overlay.classList.contains('visible')) renderTable(searchInput.value.trim());
+        }, 100);
+      });
+
+      // Patch deleteConfig to update badge
+      const origDelete = window.deleteConfig;
+      window.deleteConfig = function(custId) {
+        if (origDelete) origDelete(custId);
+        setTimeout(() => {
+          updateBadge();
+          if (overlay.classList.contains('visible')) renderTable(searchInput.value.trim());
+        }, 100);
+      };
+    })();
+  </script>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       Customer Activity Dashboard Modal
+  ═══════════════════════════════════════════════════════════════════ -->
+  <div class="ca-overlay" id="ca-overlay" role="dialog" aria-modal="true" aria-label="Customer Activity Dashboard">
+    <div class="ca-modal">
+      <div class="ca-header">
+        <div class="ca-header-title">
+          <span>📋</span> Customer Activity Dashboard
+        </div>
+        <button type="button" class="ca-close-btn" id="ca-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="ca-body">
+        <!-- 7-metric stats grid -->
+        <div class="ca-stats-grid">
+          <div class="ca-stat-card"><div class="ca-stat-val" id="ca-stat-customers">0</div><div class="ca-stat-lbl">Customers</div></div>
+          <div class="ca-stat-card"><div class="ca-stat-val" id="ca-stat-activities">0</div><div class="ca-stat-lbl">Activities</div></div>
+          <div class="ca-stat-card"><div class="ca-stat-val" id="ca-stat-updates">0</div><div class="ca-stat-lbl">Updates</div></div>
+          <div class="ca-stat-card"><div class="ca-stat-val" id="ca-stat-sessions">0</div><div class="ca-stat-lbl">Sessions</div></div>
+          <div class="ca-stat-card"><div class="ca-stat-val" id="ca-stat-logins">0</div><div class="ca-stat-lbl">Logins</div></div>
+          <div class="ca-stat-card"><div class="ca-stat-val" id="ca-stat-books">0</div><div class="ca-stat-lbl">Books Accessed</div></div>
+          <div class="ca-stat-card"><div class="ca-stat-val" id="ca-stat-time">0s</div><div class="ca-stat-lbl">Time Spent</div></div>
+        </div>
+        <!-- Per-customer update counts bar -->
+        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.78rem;">
+          <span style="background:rgba(234,179,8,0.15);border:1px solid rgba(234,179,8,0.35);color:#facc15;padding:3px 10px;border-radius:6px;font-weight:600;">
+            Selected Customer Updates: <strong id="ca-val-cust-updates">—</strong>
+          </span>
+          <span style="background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.25);color:#cbd5e1;padding:3px 10px;border-radius:6px;font-weight:500;">
+            Total System Updates: <strong id="ca-val-total-updates">0</strong>
+          </span>
+        </div>
+        <!-- Toolbar: filters + refresh -->
+        <div class="ca-toolbar">
+          <select id="ca-filter-customer" class="ca-select"><option value="ALL">All Customers</option></select>
+          <select id="ca-filter-type" class="ca-select">
+            <option value="ALL">All Activities</option>
+            <option value="CUSTOMER_CREATE">Created Design</option>
+            <option value="CUSTOMER_UPDATE">Updated Design</option>
+            <option value="CUSTOMER_ALTER">Altered Design</option>
+            <option value="CUSTOMER_DELETED">Deleted Design</option>
+            <option value="CUSTOMER_OPEN">Accessed Library / Books</option>
+            <option value="ADMIN_LOGIN">Login</option>
+            <option value="ADMIN_LOGOUT">Logout</option>
+            <option value="SESSION_START">Browser Session</option>
+          </select>
+          <button type="button" class="ca-refresh-btn" id="ca-refresh-btn">🔄 Refresh</button>
+          <span class="ca-status-line" id="ca-status">Loading activity…</span>
+        </div>
+        <!-- Activity Table -->
+        <div class="ca-table-wrap">
+          <table class="ca-table" id="ca-table">
+            <thead>
+              <tr>
+                <th>Customer ID</th>
+                <th>Customer Name</th>
+                <th>Activity</th>
+                <th>Date &amp; Time</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="ca-table-tbody"></tbody>
+          </table>
+          <div id="ca-empty-msg" style="display:none;padding:28px;text-align:center;color:#64748b;font-size:0.82rem;">No activity records found.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // ══ Customer Activity Dashboard Modal ══════════════════════════════════════
+  (function() {
+    const caOverlay  = document.getElementById('ca-overlay');
+    const caCloseBtn = document.getElementById('ca-close-btn');
+    const btnOpenCad = document.getElementById('btn-open-cad');
+
+    let caAllRecords    = [];
+    const caKnownIds    = new Set();
+    let caLoaded        = false;
+    // The customer currently open in the editor (set by applyConfigToUI via window.openCaForCustomer)
+    let caActiveCustId  = null;
+
+    // ── Open / Close ────────────────────────────────────────────────────────
+    function openCaModal(custId) {
+      caOverlay.classList.add('visible');
+      document.body.style.overflow = 'hidden';
+      if (custId) caActiveCustId = String(custId).toUpperCase();
+      if (!caLoaded) {
+        loadCaActivity(); // will apply caActiveCustId after load
+      } else {
+        applyActiveCust();
+      }
+    }
+    function closeCaModal() {
+      caOverlay.classList.remove('visible');
+      document.body.style.overflow = '';
+    }
+
+    // Header nav button — opens showing current editing customer (or empty)
+    if (btnOpenCad) btnOpenCad.addEventListener('click', function() {
+      // window._cadCurrentCustId is set by applyConfigToUI whenever a customer is loaded
+      var editingId = window._cadCurrentCustId ? String(window._cadCurrentCustId).toUpperCase() : null;
+      caActiveCustId = editingId;
+      openCaModal();
+    });
+    if (caCloseBtn) caCloseBtn.addEventListener('click', closeCaModal);
+    caOverlay.addEventListener('click', function(e) { if (e.target === caOverlay) closeCaModal(); });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && caOverlay.classList.contains('visible')) closeCaModal();
+    });
+
+    // ── Apply active customer filter to UI ───────────────────────────────────
+    function applyActiveCust() {
+      var sel    = document.getElementById('ca-filter-customer');
+      var custEl = document.getElementById('ca-val-cust-updates');
+      var status = document.getElementById('ca-status');
+
+      if (caActiveCustId) {
+        // Filter dropdown to this customer
+        if (sel) sel.value = caKnownIds.has(caActiveCustId) ? caActiveCustId : 'ALL';
+        // Fetch their update count
+        if (custEl) {
+          fetch(API_BASE + '/tracker/counts/' + encodeURIComponent(caActiveCustId))
+            .then(function(r) { return r.json(); })
+            .then(function(d) { if (d && typeof d.updateCount === 'number') custEl.textContent = d.updateCount; })
+            .catch(function() {});
+        }
+        // Status line
+        var recs = caAllRecords.filter(function(r) {
+          return String(r.customerId || '').toUpperCase() === caActiveCustId;
+        });
+        var name = recs.length > 0 ? (recs[0].customerName || '') : '';
+        if (status) status.innerHTML =
+          '<span style="color:#34d399;font-weight:700;">🟢 Customer Active:</span> ' +
+          '<strong>' + caActiveCustId + '</strong>' +
+          (name ? ' (' + name + ')' : '') +
+          ' &bull; ' + recs.length + ' activities';
+      } else {
+        // No customer open — reset to empty state
+        if (sel) sel.value = 'ALL';
+        if (custEl) custEl.textContent = '—';
+        if (status) status.textContent = 'Open a customer in the editor to view their activity.';
+      }
+      renderCaTable();
+    }
+
+    // ── Badge helper ─────────────────────────────────────────────────────────
+    function getCaBadgeClass(action) {
+      var a = String(action || '').toUpperCase();
+      if (a.includes('CREATE'))  return 'cad-badge cad-badge-create';
+      if (a.includes('UPDATE'))  return 'cad-badge cad-badge-update';
+      if (a.includes('ALTER'))   return 'cad-badge cad-badge-alter';
+      if (a.includes('DELETE') || a.includes('CLEAR')) return 'cad-badge cad-badge-delete';
+      if (a.includes('SESSION')) return 'cad-badge cad-badge-session';
+      if (a.includes('OPEN'))    return 'cad-badge cad-badge-open';
+      return 'cad-badge cad-badge-other';
+    }
+
+    // ── Render table ─────────────────────────────────────────────────────────
+    function renderCaTable() {
+      var tbody    = document.getElementById('ca-table-tbody');
+      var emptyMsg = document.getElementById('ca-empty-msg');
+      var table    = document.getElementById('ca-table');
+      if (!tbody) return;
+
+      // If no customer is active, show "no customer selected" message
+      if (!caActiveCustId) {
+        tbody.replaceChildren();
+        emptyMsg.textContent  = 'No customer selected. Open a customer in the editor first.';
+        emptyMsg.style.display = 'block';
+        table.style.display    = 'none';
+        return;
+      }
+
+      var custFilter = (document.getElementById('ca-filter-customer') || {}).value || caActiveCustId;
+      var typeFilter = (document.getElementById('ca-filter-type')     || {}).value || 'ALL';
+
+      // Always scope to the active customer (dropdown can narrow further within them)
+      var filtered = caAllRecords.filter(function(r) {
+        return String(r.customerId || '').toUpperCase() === (custFilter !== 'ALL' ? custFilter : caActiveCustId);
+      });
+
+      if (typeFilter !== 'ALL') {
+        filtered = filtered.filter(function(r) {
+          var a = String(r.action || '').toUpperCase();
+          if (typeFilter === 'CUSTOMER_UPDATE')  return a.includes('UPDATE');
+          if (typeFilter === 'CUSTOMER_CREATE')  return a.includes('CREATE');
+          if (typeFilter === 'CUSTOMER_ALTER')   return a.includes('ALTER');
+          if (typeFilter === 'CUSTOMER_DELETED') return a.includes('DELETE') || a.includes('CLEAR');
+          if (typeFilter === 'CUSTOMER_OPEN')    return a.includes('OPEN');
+          if (typeFilter === 'ADMIN_LOGIN')      return a === 'ADMIN_LOGIN';
+          if (typeFilter === 'ADMIN_LOGOUT')     return a === 'ADMIN_LOGOUT';
+          if (typeFilter === 'SESSION_START')    return a.includes('SESSION');
+          return a === typeFilter;
+        });
+      }
+
+      tbody.replaceChildren();
+      if (filtered.length === 0) {
+        emptyMsg.textContent   = 'No activity recorded for this customer yet.';
+        emptyMsg.style.display = 'block';
+        table.style.display    = 'none';
+        return;
+      }
+      emptyMsg.style.display = 'none';
+      table.style.display    = 'table';
+
+      var frag = document.createDocumentFragment();
+      filtered.forEach(function(entry) {
+        var tr = document.createElement('tr');
+        var actLabel = entry.activity || String(entry.action || '').replace(/_/g, ' ');
+        var details  = entry.details || '';
+        tr.innerHTML =
+          '<td><span style="font-family:monospace;font-weight:700;color:#facc15">' + (entry.customerId || 'ANON') + '</span></td>' +
+          '<td>' + (entry.customerName || 'Visitor') + '</td>' +
+          '<td><span class="' + getCaBadgeClass(entry.action) + '" title="' + details + '">' + actLabel + '</span></td>' +
+          '<td><span style="font-size:0.72rem;color:#94a3b8">' + (entry.dateTime || entry.date || '—') + '</span></td>' +
+          '<td><span style="font-size:0.72rem;color:#64748b;max-width:200px;overflow:hidden;text-overflow:ellipsis;display:block">' + details + '</span></td>';
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
+    }
+
+    // ── Populate customer dropdown ────────────────────────────────────────────
+    function updateCaFilterDropdown() {
+      var sel = document.getElementById('ca-filter-customer');
+      if (!sel) return;
+      sel.replaceChildren();
+      // Only add the active customer's ID (and an "All" option scoped to them)
+      if (caActiveCustId) {
+        var optCur = document.createElement('option');
+        optCur.value = caActiveCustId; optCur.textContent = caActiveCustId;
+        sel.appendChild(optCur);
+        sel.value = caActiveCustId;
+      } else {
+        var optAll = document.createElement('option');
+        optAll.value = 'ALL'; optAll.textContent = '— No customer selected —';
+        sel.appendChild(optAll);
+        sel.value = 'ALL';
+      }
+    }
+
+    // ── Fetch activity data from backend ─────────────────────────────────────
+    async function loadCaActivity() {
+      var statusEl = document.getElementById('ca-status');
+      if (statusEl) statusEl.textContent = 'Loading activity data…';
+      try {
+        var res = await fetch(API_BASE + '/alter/activity');
+        if (!res.ok) throw new Error('Server error ' + res.status);
+        var data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Failed to load');
+
+        caLoaded = true;
+        caAllRecords = Array.isArray(data.log) ? data.log : [];
+        var stats            = data.stats || {};
+        var countsByCustomer = data.countsByCustomer || {};
+
+        // System-wide 7-metric stat cards (always shown)
+        function setEl(id, val) { var el = document.getElementById(id); if (el) el.textContent = (val !== undefined && val !== null) ? val : 0; }
+        setEl('ca-stat-customers', stats.totalCustomersTracked);
+        setEl('ca-stat-activities', stats.totalActivities);
+        setEl('ca-stat-updates',  stats.totalCustomerUpdates);
+        setEl('ca-stat-sessions', stats.totalCustomerSessions);
+        setEl('ca-stat-logins',   stats.totalLogins);
+        setEl('ca-stat-books',    stats.totalBooksAccessed);
+        setEl('ca-stat-time',     stats.totalTimeSpentFormatted || '0s');
+        setEl('ca-val-total-updates', stats.totalCustomerUpdates);
+
+        // Collect all known IDs (for internal lookup)
+        caKnownIds.clear();
+        caAllRecords.forEach(function(r) {
+          if (r.customerId && r.customerId !== 'ANON-VISITOR' && r.customerId !== 'ANON') {
+            caKnownIds.add(String(r.customerId).toUpperCase());
+          }
+        });
+        Object.keys(countsByCustomer).forEach(function(k) { if (k) caKnownIds.add(k.toUpperCase()); });
+
+        // Update dropdown and table scoped to active customer
+        updateCaFilterDropdown();
+        applyActiveCust();
+      } catch(err) {
+        if (statusEl) statusEl.textContent = 'Error: ' + (err.message || 'Could not load activity');
+      }
+    }
+
+    // ── Refresh button: re-fetch, keep same customer ─────────────────────────
+    var caRefreshBtn = document.getElementById('ca-refresh-btn');
+    if (caRefreshBtn) caRefreshBtn.addEventListener('click', loadCaActivity);
+
+    // ── Activity-type filter: re-render within same customer ─────────────────
+    var caFilterType = document.getElementById('ca-filter-type');
+    if (caFilterType) caFilterType.addEventListener('change', renderCaTable);
+
+    // ── Expose globally: called by applyConfigToUI when a customer is loaded ──
+    window.openCaForCustomer = function(custId) {
+      caActiveCustId = custId ? String(custId).toUpperCase() : null;
+      // If modal is already open, refresh it immediately
+      if (caOverlay.classList.contains('visible')) {
+        if (caLoaded) {
+          updateCaFilterDropdown();
+          applyActiveCust();
+        } else {
+          loadCaActivity();
+        }
+      }
+      // If not open, the data will be applied next time the modal opens
+    };
+
+    // ── Also expose a direct open-and-filter shortcut ────────────────────────
+    window.openCaDashboard = function(custId) {
+      caActiveCustId = custId ? String(custId).toUpperCase() : null;
+      openCaModal();
+    };
+  })();
+  </script>
+
+</body>
+</html>

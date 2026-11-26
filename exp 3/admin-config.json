@@ -1,0 +1,25 @@
+{
+  "updatedAt": "2026-10-16T22:54:57.508Z",
+  "admins": [
+    {
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001",
+      "role": "ADMIN",
+      "active": true,
+      "passwordHash": "scrypt:ba5d97c9d32e7f6b32a591f477d1cfaa:f58ff55a4c8b2a33f0fc204b9dbaadc82eeffb266ccb6718e6c4e0e73f27bf9a2e05b635dbe515e6bdb3f24b995fe2d53b058c105433b509b5c8c588c8891a68",
+      "createdAt": "2026-10-08T02:17:59.894Z",
+      "updatedAt": "2026-10-16T22:54:57.467Z"
+    },
+    {
+      "adminId": "ADM-002",
+      "username": "admin1005",
+      "customerId": "CUST-1005",
+      "role": "ADMIN",
+      "active": true,
+      "passwordHash": "scrypt:0ebacf95fd57a2584a28c74ef87b00f7:22d2cb2407ad20b797ab7d41dcd195f249820201bbd24eb01f27857a185ffead5857857c2252f46bf48cc9969ac30d530e1cfd8afcd7a81fbcc8bcfc14f10333",
+      "createdAt": "2026-10-08T02:17:59.894Z",
+      "updatedAt": "2026-10-16T22:54:57.508Z"
+    }
+  ]
+}

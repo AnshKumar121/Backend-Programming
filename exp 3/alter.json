@@ -1,0 +1,1088 @@
+{
+  "fields": [
+    {
+      "id": "field_1792186637583",
+      "name": "membership_tier",
+      "label": "membership_tier",
+      "type": "select",
+      "required": false,
+      "options": [
+        "Gold",
+        "Silver",
+        "Bronze"
+      ],
+      "createdAt": "2026-10-16T21:37:17.583Z"
+    }
+  ],
+  "customValues": {
+    "CUST-1001": {
+      "membership_tier": "Gold"
+    }
+  },
+  "activityLog": [
+    {
+      "timestamp": "2026-10-16T21:37:17.583Z",
+      "action": "ADD_FIELD",
+      "details": "Added custom field: membership_tier"
+    },
+    {
+      "timestamp": "2026-10-16T22:55:44.059Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001"
+    },
+    {
+      "timestamp": "2026-10-16T22:55:44.094Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-002",
+      "username": "admin1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T22:55:44.097Z",
+      "action": "ADMIN_REVOKED_CUSTOMER_DELETED",
+      "adminId": "ADM-002",
+      "customerId": "CUST-1005",
+      "username": "admin1005"
+    },
+    {
+      "timestamp": "2026-10-16T22:56:30.282Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001"
+    },
+    {
+      "timestamp": "2026-10-16T22:56:58.278Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001"
+    },
+    {
+      "timestamp": "2026-10-16T22:56:58.313Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-002",
+      "username": "admin1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T22:56:58.327Z",
+      "action": "ADMIN_REVOKED_CUSTOMER_DELETED",
+      "adminId": "ADM-002",
+      "customerId": "CUST-1005",
+      "username": "admin1005"
+    },
+    {
+      "timestamp": "2026-10-16T22:56:58.381Z",
+      "action": "ADMIN_APPOINTED",
+      "adminId": "ADM-003",
+      "username": "admin_new1005",
+      "customerId": "CUST-1005",
+      "appointedBy": "ADM-001"
+    },
+    {
+      "timestamp": "2026-10-16T22:58:49.469Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001"
+    },
+    {
+      "timestamp": "2026-10-16T22:58:49.507Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-002",
+      "username": "admin1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T22:58:49.512Z",
+      "action": "ADMIN_REVOKED_CUSTOMER_DELETED",
+      "adminId": "ADM-002",
+      "customerId": "CUST-1005",
+      "username": "admin1005"
+    },
+    {
+      "timestamp": "2026-10-16T22:58:49.554Z",
+      "action": "ADMIN_APPOINTED",
+      "adminId": "ADM-003",
+      "username": "admin_new1005",
+      "customerId": "CUST-1005",
+      "appointedBy": "ADM-001"
+    },
+    {
+      "timestamp": "2026-10-16T22:58:49.585Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-003",
+      "username": "admin_new1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T22:58:49.675Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-003",
+      "username": "admin_new1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T22:58:49.679Z",
+      "action": "ADMIN_REMOVED",
+      "adminId": "ADM-003",
+      "username": "admin_new1005",
+      "customerId": "CUST-1005",
+      "removedBy": "ADM-001"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.460Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.494Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-002",
+      "username": "admin1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.497Z",
+      "action": "ADMIN_REVOKED_CUSTOMER_DELETED",
+      "adminId": "ADM-002",
+      "customerId": "CUST-1005",
+      "username": "admin1005"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.539Z",
+      "action": "ADMIN_APPOINTED",
+      "adminId": "ADM-003",
+      "username": "admin_new1005",
+      "customerId": "CUST-1005",
+      "appointedBy": "ADM-001"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.572Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-003",
+      "username": "admin_new1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.603Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-003",
+      "username": "admin_new1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.606Z",
+      "action": "ADMIN_REMOVED",
+      "adminId": "ADM-003",
+      "username": "admin_new1005",
+      "customerId": "CUST-1005",
+      "removedBy": "ADM-001"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.641Z",
+      "action": "ADMIN_APPOINTED",
+      "adminId": "ADM-004",
+      "username": "admin_test_toggle",
+      "customerId": "CUST-1005",
+      "appointedBy": "ADM-001"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.671Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-004",
+      "username": "admin_test_toggle",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.672Z",
+      "action": "ADMIN_DISABLED",
+      "adminId": "ADM-004",
+      "username": "admin_test_toggle",
+      "disabledBy": "ADM-001"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.675Z",
+      "action": "ADMIN_ENABLED",
+      "adminId": "ADM-004",
+      "username": "admin_test_toggle",
+      "enabledBy": "ADM-001"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.706Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-004",
+      "username": "admin_test_toggle",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.708Z",
+      "action": "ADMIN_REMOVED",
+      "adminId": "ADM-004",
+      "username": "admin_test_toggle",
+      "customerId": "CUST-1005",
+      "removedBy": "ADM-001"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.739Z",
+      "action": "ADMIN_APPOINTED",
+      "adminId": "ADM-005",
+      "username": "admin1005",
+      "customerId": "CUST-1005",
+      "appointedBy": "ADM-001"
+    },
+    {
+      "timestamp": "2026-10-16T23:00:36.768Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-005",
+      "username": "admin1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T23:01:00.042Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001"
+    },
+    {
+      "timestamp": "2026-10-16T23:03:36.001Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001"
+    },
+    {
+      "timestamp": "2026-10-16T23:03:36.038Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-002",
+      "username": "admin1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-16T23:04:15.736Z",
+      "action": "ADMIN_LOGOUT",
+      "adminId": "ADM-001",
+      "username": "admin1001"
+    },
+    {
+      "timestamp": "2026-10-26T11:38:00.853Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001"
+    },
+    {
+      "timestamp": "2026-10-26T11:38:15.400Z",
+      "action": "ADMIN_LOGOUT",
+      "adminId": "ADM-001",
+      "username": "admin1001"
+    },
+    {
+      "timestamp": "2026-10-26T11:38:37.644Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-002",
+      "username": "admin1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-26T11:38:43.181Z",
+      "action": "ADMIN_LOGOUT",
+      "adminId": "ADM-002",
+      "username": "admin1005"
+    },
+    {
+      "timestamp": "2026-10-28T06:58:30.742Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001"
+    },
+    {
+      "timestamp": "2026-10-28T06:58:32.566Z",
+      "action": "ADMIN_LOGOUT",
+      "adminId": "ADM-001",
+      "username": "admin1001"
+    },
+    {
+      "timestamp": "2026-10-28T06:58:47.521Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-002",
+      "username": "admin1005",
+      "customerId": "CUST-1005"
+    },
+    {
+      "timestamp": "2026-10-28T06:58:54.913Z",
+      "action": "ADMIN_LOGOUT",
+      "adminId": "ADM-002",
+      "username": "admin1005"
+    },
+    {
+      "timestamp": "2026-10-28T07:07:06.626Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1007",
+      "customerName": "ankit",
+      "details": "Customer CUST-1007 updated cupboard configuration and profile",
+      "data": {
+        "name": "ankit",
+        "email": "asdfggf@gmail.com",
+        "phone": "6774455445",
+        "roomWidth": 3600,
+        "roomHeight": 2050,
+        "roomDepth": 650,
+        "cupboards": 4,
+        "shelves": 5,
+        "doorStyle": "sliding"
+      }
+    },
+    {
+      "timestamp": "2026-10-28T08:43:47.601Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001"
+    },
+    {
+      "timestamp": "2026-10-28T08:50:45.498Z",
+      "action": "ADMIN_LOGOUT",
+      "adminId": "ADM-001",
+      "username": "admin1001"
+    },
+    {
+      "timestamp": "2026-10-28T08:55:28.620Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 updated cupboard configuration on website",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 4500,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 4,
+        "shelves": 2,
+        "doorStyle": "sliding"
+      }
+    },
+    {
+      "timestamp": "2026-10-28T08:56:35.337Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1009",
+      "customerName": "don",
+      "details": "Customer CUST-1009 updated cupboard configuration on website",
+      "data": {
+        "name": "don",
+        "email": "gfbfgg@gmail.com",
+        "phone": "684694565",
+        "roomWidth": 36000,
+        "roomHeight": 3000,
+        "roomDepth": 1000,
+        "cupboards": 4,
+        "shelves": 7,
+        "doorStyle": "solid"
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:06:33.613Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 opened configuration on website",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 4500,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 4,
+        "shelves": 2,
+        "doorStyle": "sliding",
+        "doorsOpen": {},
+        "customFields": {
+          "membership_tier": "Gold"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:08:04.146Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 updated data",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 4500,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 2,
+        "doorStyle": "sliding",
+        "doorsOpen": {},
+        "customFields": {
+          "membership_tier": "Gold"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:08:06.164Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 updated data",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 4500,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 2,
+        "doorStyle": "sliding",
+        "doorsOpen": {},
+        "customFields": {
+          "membership_tier": "Gold"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:11:32.683Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1005",
+      "customerName": "ankit",
+      "details": "Customer CUST-1005 opened configuration on website",
+      "data": {
+        "name": "ankit",
+        "email": "ankitraj@gmail.com",
+        "phone": "7079606493",
+        "roomWidth": 4600,
+        "roomHeight": 2700,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 6,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:11:41.063Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1007",
+      "customerName": "ankit",
+      "details": "Customer CUST-1007 opened configuration on website",
+      "data": {
+        "name": "ankit",
+        "email": "asdfggf@gmail.com",
+        "phone": "6774455445",
+        "roomWidth": 3600,
+        "roomHeight": 2050,
+        "roomDepth": 650,
+        "cupboards": 4,
+        "shelves": 5,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:14:33.412Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1007",
+      "customerName": "ankit",
+      "details": "Customer CUST-1007 opened configuration on website",
+      "data": {
+        "name": "ankit",
+        "email": "asdfggf@gmail.com",
+        "phone": "6774455445",
+        "roomWidth": 3600,
+        "roomHeight": 2050,
+        "roomDepth": 650,
+        "cupboards": 4,
+        "shelves": 5,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:14:49.753Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1007",
+      "customerName": "ankit",
+      "details": "Customer CUST-1007 opened configuration on website",
+      "data": {
+        "name": "ankit",
+        "email": "asdfggf@gmail.com",
+        "phone": "6774455445",
+        "roomWidth": 3600,
+        "roomHeight": 2050,
+        "roomDepth": 650,
+        "cupboards": 4,
+        "shelves": 5,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:14:55.244Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1004",
+      "customerName": "rret",
+      "details": "Customer CUST-1004 opened configuration on website",
+      "data": {
+        "name": "rret",
+        "email": "nsdgdf@gmail.com",
+        "phone": "7435439",
+        "roomWidth": 3600,
+        "roomHeight": 2700,
+        "roomDepth": 500,
+        "cupboards": 3,
+        "shelves": 4,
+        "doorStyle": "solid",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:15:00.626Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1005",
+      "customerName": "ankit",
+      "details": "Customer CUST-1005 opened configuration on website",
+      "data": {
+        "name": "ankit",
+        "email": "ankitraj@gmail.com",
+        "phone": "7079606493",
+        "roomWidth": 4600,
+        "roomHeight": 2700,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 6,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:15:25.141Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1002",
+      "customerName": "Eleanor Vance",
+      "details": "Customer CUST-1002 opened configuration on website",
+      "data": {
+        "name": "Eleanor Vance",
+        "email": "eleanor.vance@example.com",
+        "phone": "5558723145",
+        "roomWidth": 4600,
+        "roomHeight": 2600,
+        "roomDepth": 600,
+        "cupboards": 5,
+        "shelves": 7,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:15:37.707Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 opened configuration on website",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 4500,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 2,
+        "doorStyle": "sliding",
+        "doorsOpen": {},
+        "customFields": {
+          "membership_tier": "Gold"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:18:38.277Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1007",
+      "customerName": "ankit",
+      "details": "Customer CUST-1007 opened configuration on website",
+      "data": {
+        "name": "ankit",
+        "email": "asdfggf@gmail.com",
+        "phone": "6774455445",
+        "roomWidth": 3600,
+        "roomHeight": 2050,
+        "roomDepth": 650,
+        "cupboards": 4,
+        "shelves": 5,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:18:49.326Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1007",
+      "customerName": "ankit",
+      "details": "Customer CUST-1007 updated data",
+      "data": {
+        "name": "ankit",
+        "email": "asdfggf@gmail.com",
+        "phone": "6774455445",
+        "roomWidth": 3600,
+        "roomHeight": 2050,
+        "roomDepth": 650,
+        "cupboards": 3,
+        "shelves": 5,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:24:07.393Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 opened configuration on website",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 4500,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 2,
+        "doorStyle": "sliding",
+        "doorsOpen": {},
+        "customFields": {
+          "membership_tier": "Gold"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:24:32.314Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1004",
+      "customerName": "rret",
+      "details": "Customer CUST-1004 opened configuration on website",
+      "data": {
+        "name": "rret",
+        "email": "nsdgdf@gmail.com",
+        "phone": "7435439",
+        "roomWidth": 3600,
+        "roomHeight": 2700,
+        "roomDepth": 500,
+        "cupboards": 3,
+        "shelves": 4,
+        "doorStyle": "solid",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:24:38.076Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1002",
+      "customerName": "Eleanor Vance",
+      "details": "Customer CUST-1002 opened configuration on website",
+      "data": {
+        "name": "Eleanor Vance",
+        "email": "eleanor.vance@example.com",
+        "phone": "5558723145",
+        "roomWidth": 4600,
+        "roomHeight": 2600,
+        "roomDepth": 600,
+        "cupboards": 5,
+        "shelves": 7,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:28:14.541Z",
+      "action": "CUSTOMER_CREATE",
+      "customerId": "CUST-1003",
+      "customerName": "sona",
+      "details": "Customer CUST-1003 created",
+      "data": {
+        "name": "sona",
+        "email": "fgsdfgsdh@gmail.com",
+        "phone": "5486358494",
+        "roomWidth": 3800,
+        "roomHeight": 1350,
+        "roomDepth": 450,
+        "cupboards": 4,
+        "shelves": 3,
+        "doorStyle": "toplift",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:28:37.139Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1009",
+      "customerName": "don",
+      "details": "Customer CUST-1009 opened configuration on website",
+      "data": {
+        "name": "don",
+        "email": "gfbfgg@gmail.com",
+        "phone": "684694565",
+        "roomWidth": 36000,
+        "roomHeight": 3000,
+        "roomDepth": 1000,
+        "cupboards": 4,
+        "shelves": 7,
+        "doorStyle": "solid",
+        "doorsOpen": {
+          "c1-solid-left": false,
+          "c1-solid-right": false
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:28:49.764Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1009",
+      "customerName": "don",
+      "details": "Customer CUST-1009 updated data",
+      "data": {
+        "name": "don",
+        "email": "gfbfgg@gmail.com",
+        "phone": "684694565",
+        "roomWidth": 36000,
+        "roomHeight": 3000,
+        "roomDepth": 1000,
+        "cupboards": 5,
+        "shelves": 7,
+        "doorStyle": "solid",
+        "doorsOpen": {
+          "c1-solid-left": false,
+          "c1-solid-right": false
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:51:35.928Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 opened configuration on website",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 4500,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 2,
+        "doorStyle": "sliding",
+        "doorsOpen": {},
+        "customFields": {
+          "membership_tier": "Gold"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:57:15.376Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1006",
+      "customerName": "ankit",
+      "details": "Customer CUST-1006 opened configuration on website",
+      "data": {
+        "name": "ankit",
+        "email": "ankit@gmail.com",
+        "phone": "678494544",
+        "roomWidth": 6400,
+        "roomHeight": 2700,
+        "roomDepth": 500,
+        "cupboards": 7,
+        "shelves": 7,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:57:30.650Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1006",
+      "customerName": "ankit",
+      "details": "Customer CUST-1006 updated data",
+      "data": {
+        "name": "ankit",
+        "email": "ankit@gmail.com",
+        "phone": "678494544",
+        "roomWidth": 6400,
+        "roomHeight": 2700,
+        "roomDepth": 500,
+        "cupboards": 6,
+        "shelves": 6,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:58:03.008Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1004",
+      "customerName": "rret",
+      "details": "Customer CUST-1004 opened configuration on website",
+      "data": {
+        "name": "rret",
+        "email": "nsdgdf@gmail.com",
+        "phone": "7435439",
+        "roomWidth": 3600,
+        "roomHeight": 2700,
+        "roomDepth": 500,
+        "cupboards": 3,
+        "shelves": 4,
+        "doorStyle": "solid",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T09:58:14.097Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1004",
+      "customerName": "rret",
+      "details": "Customer CUST-1004 updated data",
+      "data": {
+        "name": "rret",
+        "email": "nsdgdf@gmail.com",
+        "phone": "7435439",
+        "roomWidth": 3600,
+        "roomHeight": 2700,
+        "roomDepth": 500,
+        "cupboards": 4,
+        "shelves": 5,
+        "doorStyle": "toplift",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T10:06:56.888Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 opened configuration on website",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 4500,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 2,
+        "doorStyle": "sliding",
+        "doorsOpen": {},
+        "customFields": {
+          "membership_tier": "Gold"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T10:07:54.585Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 opened configuration on website",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 4500,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 2,
+        "doorStyle": "sliding",
+        "doorsOpen": {},
+        "customFields": {
+          "membership_tier": "Gold"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T10:09:24.574Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 updated data",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 5400,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 6,
+        "shelves": 4,
+        "doorStyle": "sliding",
+        "doorsOpen": {},
+        "customFields": {
+          "membership_tier": "Gold"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T10:12:58.588Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 updated data",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 5400,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 4,
+        "doorStyle": "sliding",
+        "doorsOpen": {},
+        "customFields": {
+          "membership_tier": "Gold"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T10:36:36.243Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1009",
+      "customerName": "don",
+      "details": "Customer CUST-1009 opened configuration on website",
+      "data": {
+        "name": "don",
+        "email": "gfbfgg@gmail.com",
+        "phone": "684694565",
+        "roomWidth": 36000,
+        "roomHeight": 3000,
+        "roomDepth": 1000,
+        "cupboards": 5,
+        "shelves": 7,
+        "doorStyle": "solid",
+        "doorsOpen": {
+          "c1-solid-left": false,
+          "c1-solid-right": false
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T10:36:46.617Z",
+      "action": "CUSTOMER_UPDATE",
+      "customerId": "CUST-1009",
+      "customerName": "don",
+      "details": "Customer CUST-1009 updated data",
+      "data": {
+        "name": "don",
+        "email": "gfbfgg@gmail.com",
+        "phone": "684694565",
+        "roomWidth": 36000,
+        "roomHeight": 3000,
+        "roomDepth": 1000,
+        "cupboards": 4,
+        "shelves": 6,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T10:39:49.557Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1004",
+      "customerName": "rret",
+      "details": "Customer CUST-1004 opened configuration on website",
+      "data": {
+        "name": "rret",
+        "email": "nsdgdf@gmail.com",
+        "phone": "7435439",
+        "roomWidth": 3600,
+        "roomHeight": 2700,
+        "roomDepth": 500,
+        "cupboards": 4,
+        "shelves": 5,
+        "doorStyle": "toplift",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T10:40:12.685Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1004",
+      "customerName": "rret",
+      "details": "Customer CUST-1004 opened configuration on website",
+      "data": {
+        "name": "rret",
+        "email": "nsdgdf@gmail.com",
+        "phone": "7435439",
+        "roomWidth": 3600,
+        "roomHeight": 2700,
+        "roomDepth": 500,
+        "cupboards": 4,
+        "shelves": 5,
+        "doorStyle": "toplift",
+        "doorsOpen": {}
+      }
+    },
+    {
+      "timestamp": "2026-10-28T10:40:41.517Z",
+      "action": "ADMIN_LOGIN",
+      "adminId": "ADM-001",
+      "username": "admin1001",
+      "customerId": "CUST-1001"
+    },
+    {
+      "timestamp": "2026-10-28T11:41:39.228Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1001",
+      "customerName": "Alexander Wright",
+      "details": "Customer CUST-1001 opened configuration on website",
+      "data": {
+        "name": "Alexander Wright",
+        "email": "alexander.wright@example.com",
+        "phone": "5552348901",
+        "roomWidth": 5400,
+        "roomHeight": 2900,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 4,
+        "doorStyle": "sliding",
+        "doorsOpen": {},
+        "customFields": {
+          "membership_tier": "Gold"
+        }
+      }
+    },
+    {
+      "timestamp": "2026-10-28T11:43:11.864Z",
+      "action": "CUSTOMER_OPEN",
+      "customerId": "CUST-1005",
+      "customerName": "ankit",
+      "details": "Customer CUST-1005 opened configuration on website",
+      "data": {
+        "name": "ankit",
+        "email": "ankitraj@gmail.com",
+        "phone": "7079606493",
+        "roomWidth": 4600,
+        "roomHeight": 2700,
+        "roomDepth": 500,
+        "cupboards": 5,
+        "shelves": 6,
+        "doorStyle": "sliding",
+        "doorsOpen": {}
+      }
+    }
+  ]
+}

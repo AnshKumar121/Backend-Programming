@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Admin Login — LIBRIX Admin Control</title>
+  <meta name="description" content="Sign in to the LIBRIX Admin Control portal to manage customer library cupboard records.">
+  <link rel="stylesheet" href="/admin/assets/admin.css">
+  <script src="/admin/assets/admin.js" defer></script>
+</head>
+<body data-admin-page="login">
+  <main class="login-layout">
+    <section class="login-panel">
+      <div class="login-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="admin-book-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <strong>LIBRIX</strong>
+          <small>ADMIN CONTROL</small>
+        </div>
+      </div>
+
+      <div class="login-header">
+        <p class="eyebrow">ADMINISTRATOR ACCESS</p>
+        <h1>Sign In</h1>
+      </div>
+
+      <form class="login-form" id="admin-login-form" novalidate>
+        <label class="customer-id-field" for="customer-number">
+          Customer Number
+          <div class="customer-id-input-wrap">
+            <span class="customer-prefix" aria-hidden="true">CUST-</span>
+            <input
+              id="customer-number"
+              type="text"
+              inputmode="numeric"
+              pattern="\d*"
+              placeholder="1001"
+              autocomplete="username"
+              maxlength="10"
+              required
+            >
+          </div>
+        </label>
+
+        <label class="customer-id-field" for="admin-password">
+          Password
+          <div class="password-input-wrap">
+            <input
+              id="admin-password"
+              type="password"
+              placeholder="Enter admin password"
+              autocomplete="current-password"
+              required
+            >
+            <button class="password-toggle-btn" id="toggle-password" type="button" aria-label="Toggle password visibility">👁️</button>
+          </div>
+        </label>
+
+        <p class="login-hint">Enter your customer number (e.g. <code>1001</code> for Admin, <code>1002</code> for Normal User) and your password.</p>
+
+        <p class="form-error" id="login-error" role="alert" aria-live="polite"></p>
+
+        <button class="login-submit" type="submit">Sign In</button>
+        <a class="return-link" href="/designer">Return to customer designer</a>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
